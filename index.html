@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#001224] text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keller Group - Machinery AI Search & Document Locator</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Client-Side Document Parsers: PDF.js, Mammoth.js (DOCX), SheetJS (XLSX/CSV) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  
+  <script>
+    // Configure PDF.js worker safely
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Keller Group Industrial Palette & Typography Tokens
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            keller: {
+              navy: '#001B34',
+              dark: '#001224',
+              card: '#082542',
+              border: '#113A66',
+              yellow: '#FFA800',
+              yellowHover: '#E69700',
+              cyan: '#00D2FF',
+              accent: '#2563EB'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Custom dark-navy scrollbars for clean industrial UI */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #001224; }
+    ::-webkit-scrollbar-thumb { background: #113A66; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1B4D82; }
+  </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased bg-[#001224] text-slate-100">
+
+  <!-- HEADER NAVIGATION -->
+  <header class="bg-keller-navy border-b border-keller-border sticky top-0 z-30 shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="resetSearchHome()">
+          <div class="bg-keller-yellow p-2 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <svg class="h-6 w-auto text-keller-dark" viewBox="0 0 180 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 6H18V18L28 6H38L24 21L39 34H28L18 24V34H10V6Z" fill="#001B34"/>
+              <path d="M42 6H64V12H50V17H62V23H50V28H65V34H42V6Z" fill="#001B34"/>
+              <path d="M68 6H76V28H90V34H68V6Z" fill="#001B34"/>
+              <path d="M93 6H101V28H115V34H93V6Z" fill="#001B34"/>
+              <path d="M118 6H140V12H126V17H138V23H126V28H141V34H118V6Z" fill="#001B34"/>
+              <path d="M144 6H160C168 6 173 10 173 16C173 21 169 24 163 25L174 34H163L153 26H152V34H144V6ZM152 12V20H159C163 20 165 18 165 16C165 14 163 12 159 12H152Z" fill="#001B34"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-black text-lg tracking-wider text-white">KELLER<span class="text-keller-yellow">GROUP</span></span>
+              <span class="text-[10px] font-mono uppercase bg-keller-yellow/10 text-keller-yellow border border-keller-yellow/30 px-2 py-0.5 rounded-md font-bold">Smart Category RAG</span>
+            </div>
+            <p id="ui-subtitle" class="text-xs text-slate-300 font-mono hidden sm:block">Geotechnical Machinery & Equipment Knowledge Locator</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Language Selector, Vault & Upload -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+          <!-- Multi-Language Switcher (EN, TA, HI, BN, MY) -->
+          <div class="flex items-center gap-1.5 bg-[#001224] border border-keller-border rounded-xl px-2.5 py-1.5">
+            <i class="fa-solid fa-globe text-keller-yellow text-xs"></i>
+            <select id="app-language-select" onchange="changeAppLanguage(this.value)" aria-label="Select Language" class="bg-transparent text-xs font-bold text-slate-200 focus:outline-none cursor-pointer">
+              <option value="en" class="bg-[#001224] text-white">English</option>
+              <option value="ta" class="bg-[#001224] text-white">தமிழ் (Tamil)</option>
+              <option value="hi" class="bg-[#001224] text-white">हिन्दी (Hindi)</option>
+              <option value="bn" class="bg-[#001224] text-white">বাংলা (Bengali)</option>
+              <option value="my" class="bg-[#001224] text-white">မြန်မာ (Burmese)</option>
+            </select>
+          </div>
+
+          <!-- Vault Counter Button -->
+          <button type="button" onclick="openDocVaultModal()" class="bg-keller-card hover:bg-slate-800 text-slate-200 border border-keller-border px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-folder-closed text-keller-yellow"></i>
+            <span id="ui-vault-btn-text">Vault (<span id="vault-count-badge">0</span>)</span>
+          </button>
+
+          <!-- Upload Document Button -->
+          <button type="button" onclick="openUploadModal()" class="bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black px-4 py-2 rounded-xl text-xs transition flex items-center gap-2 shadow-lg shadow-amber-500/10 active:scale-95">
+            <i class="fa-solid fa-plus"></i>
+            <span class="hidden sm:inline" id="ui-add-doc-btn">Add Manual / Image / SOP</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex flex-col justify-start">
+
+    <!-- SEARCH HERO SECTION -->
+    <section class="bg-keller-card border border-keller-border rounded-2xl p-6 shadow-2xl space-y-4 relative overflow-hidden">
+      <div class="space-y-1 relative z-10">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+            <span id="ui-hero-title">Keller Geotechnical AI Locator</span>
+          </h1>
+          <span class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group"></i> <span id="ui-verified-badge">Cross-Document Category Synthesis</span>
+          </span>
+        </div>
+        <p id="ui-hero-desc" class="text-slate-300 text-xs sm:text-sm">Upload SOPs, checklists & manuals. Searches automatically merge and group related points from <strong class="text-white">every matching document</strong> into Safety, Inspection, Maintenance, Troubleshooting & Technical Specs.</p>
+      </div>
+
+      <form id="main-search-form" onsubmit="handleSearchSubmit(event)" class="space-y-3 relative z-10">
+        <div class="relative flex items-center">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 text-keller-yellow text-base"></i>
+          <input type="text" id="main-query-input" oninput="handleLiveSearchInput()" placeholder="Search equipment (e.g. 'S700', 'RCCB', 'M5', 'Genset', 'Silica'), or leave blank to merge all docs..." 
+            class="w-full bg-[#001224] border-2 border-keller-border focus:border-keller-yellow rounded-2xl pl-11 pr-36 py-4 text-sm sm:text-base text-slate-100 placeholder-slate-400 focus:outline-none transition shadow-inner">
+          
+          <button type="submit" class="absolute right-2 bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition shadow-md active:scale-95">
+            <span id="ui-search-btn">Categorise & Find</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2 pt-1" id="category-filter-bar">
+          <span class="text-[11px] font-mono text-slate-400" id="ui-filter-label">Filter Section:</span>
+          <button type="button" onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill active bg-keller-yellow text-keller-dark font-bold text-xs px-3 py-1 rounded-lg transition">All Categories</button>
+          <button type="button" onclick="setCategoryFilter('safety')" data-cat="safety" class="cat-pill bg-[#001224] hover:border-rose-500/50 border border-keller-border text-rose-400 font-semibold text-xs px-3 py-1 rounded-lg transition"><i class="fa-solid fa-shield-halved mr-1"></i>Safety, LOTO & Earthing</button>
+          <button type="button" onclick="setCategoryFilter('inspection')" data-cat="inspection" class="cat-pill bg-[#001224] hover:border-cyan-500/50 border border-keller-border text-cyan-400 font-semibold text-xs px-3 py-1 rounded-lg transition"><i class="fa-solid fa-clipboard-check mr-1"></i>Inspection & Functional Testing</button>
+          <button type="button" onclick="setCategoryFilter('maintenance')" data-cat="maintenance" class="cat-pill bg-[#001224] hover:border-emerald-500/50 border border-keller-border text-emerald-400 font-semibold text-xs px-3 py-1 rounded-lg transition"><i class="fa-solid fa-wrench mr-1"></i>Maintenance & Servicing</button>
+          <button type="button" onclick="setCategoryFilter('troubleshooting')" data-cat="troubleshooting" class="cat-pill bg-[#001224] hover:border-amber-500/50 border border-keller-border text-amber-400 font-semibold text-xs px-3 py-1 rounded-lg transition"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Troubleshooting & Faults</button>
+          <button type="button" onclick="setCategoryFilter('specs')" data-cat="specs" class="cat-pill bg-[#001224] hover:border-indigo-500/50 border border-keller-border text-indigo-400 font-semibold text-xs px-3 py-1 rounded-lg transition"><i class="fa-solid fa-microchip mr-1"></i>Technical Specs & Thresholds</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- LOADING INDICATOR -->
+    <div id="search-loading" class="hidden bg-keller-card border border-keller-border rounded-2xl p-8 text-center space-y-3 shadow-xl">
+      <div class="w-10 h-10 border-4 border-keller-border border-t-keller-yellow rounded-full animate-spin mx-auto"></div>
+      <p class="text-sm font-bold text-white" id="ui-loading-title">Synthesising & Categorising Points Across All Uploaded Documents...</p>
+    </div>
+
+    <!-- CATEGORISED RESULTS SECTION -->
+    <section id="ai-answer-section" class="hidden space-y-6">
+      <div class="bg-keller-card border border-keller-border rounded-2xl p-6 shadow-2xl space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-keller-border">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-keller-yellow/10 border border-keller-yellow/30 text-keller-yellow flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-list-check"></i>
+            </span>
+            <div>
+              <h2 id="ans-query-title" class="text-lg font-extrabold text-white">Cross-Document Categorised Summary</h2>
+              <p id="ans-subtitle" class="text-xs text-slate-400 font-mono">Merged by operational task across all matched manuals & checklists</p>
+            </div>
+          </div>
+          <span id="ans-match-count" class="bg-[#001224] border border-keller-border px-3 py-1.5 rounded-xl text-xs font-mono text-keller-yellow font-bold">0 Docs Matched</span>
+        </div>
+
+        <!-- CATEGORY CARDS CONTAINER -->
+        <div id="categorised-summary-container" class="space-y-4"></div>
+
+        <!-- MATCHED SOURCE DOCUMENTS & DIAGRAMS -->
+        <div class="space-y-3 pt-4 border-t border-keller-border">
+          <h4 class="text-xs font-mono font-bold text-keller-yellow uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-solid fa-file-lines"></i>
+            <span id="ui-source-docs-header">Source Documents & Diagrams</span>
+          </h4>
+          <div id="ans-jump-cards-container" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FULLSCREEN DOCUMENT READER MODAL -->
+  <div id="doc-reader-modal" class="fixed inset-0 z-50 bg-[#001224]/95 backdrop-blur-md hidden flex flex-col">
+    <div class="bg-keller-navy border-b border-keller-border px-4 py-3 flex items-center justify-between z-10 shrink-0 flex-wrap gap-2">
+      <div class="flex items-center space-x-3 min-w-0">
+        <div class="p-2.5 bg-keller-yellow/10 border border-keller-yellow/30 text-keller-yellow rounded-xl text-base shrink-0">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div class="min-w-0">
+          <h3 id="reader-doc-title" class="font-bold text-white text-sm sm:text-base truncate max-w-xs sm:max-w-md">Document</h3>
+          <p class="text-xs text-slate-300 flex items-center gap-2">
+            <span>Page <span id="reader-current-page" class="text-keller-yellow font-mono font-bold">1</span> of <span id="reader-total-pages" class="font-mono">1</span></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2 shrink-0">
+        <button type="button" id="reader-mode-toggle" onclick="toggleReaderMode()" class="bg-keller-yellow/15 hover:bg-keller-yellow/25 border border-keller-yellow/40 text-keller-yellow px-3 py-1.5 rounded-lg text-xs font-bold transition">
+          <i class="fa-solid fa-list-ul mr-1"></i> View: Categorised Points
+        </button>
+        <button type="button" onclick="navigatePage(-1)" class="bg-[#001224] hover:bg-slate-800 border border-keller-border px-3 py-1.5 rounded-lg text-xs font-bold">Prev</button>
+        <select id="reader-page-select" onchange="jumpToSelectedPage(this.value)" aria-label="Select Page" class="bg-[#001224] border border-keller-border text-keller-yellow font-mono font-bold text-xs px-2 py-1.5 rounded-lg"></select>
+        <button type="button" onclick="navigatePage(1)" class="bg-[#001224] hover:bg-slate-800 border border-keller-border px-3 py-1.5 rounded-lg text-xs font-bold">Next</button>
+        <button type="button" onclick="closeDocumentReader()" aria-label="Close Reader" class="bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 p-2 rounded-xl text-sm"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <div class="flex-1 bg-[#001224] overflow-hidden flex flex-col md:flex-row">
+      <!-- Left Sidebar: Page Thumbnails / Index -->
+      <div class="w-full md:w-64 bg-keller-navy/80 border-r border-keller-border p-4 overflow-y-auto hidden md:block shrink-0 space-y-2">
+        <h4 class="text-xs font-mono font-bold uppercase text-slate-300">Document Pages</h4>
+        <div id="reader-pages-sidebar" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Main Page Content Viewer -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center">
+        <div class="max-w-3xl w-full bg-keller-card border border-keller-border rounded-2xl p-6 sm:p-8 space-y-5 my-auto relative shadow-2xl">
+          <div id="reader-page-content" class="space-y-5 text-sm text-slate-200 leading-relaxed"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div id="image-lightbox-modal" class="fixed inset-0 z-50 bg-[#001224]/90 backdrop-blur-md hidden flex flex-col items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full bg-keller-card border border-keller-border rounded-2xl p-4 space-y-3 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-keller-border pb-2 shrink-0">
+        <h4 id="lightbox-title" class="font-bold text-sm text-white flex items-center gap-2">
+          <i class="fa-solid fa-image text-keller-yellow"></i>
+          <span>Diagram Preview</span>
+        </h4>
+        <button type="button" onclick="closeImageLightbox()" aria-label="Close Preview" class="text-slate-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="flex-1 overflow-auto flex items-center justify-center bg-[#001224] p-2 rounded-xl border border-keller-border min-h-[250px]">
+        <img id="lightbox-image" src="" alt="Diagram" class="max-h-[72vh] w-auto object-contain rounded-lg">
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD MODAL -->
+  <div id="upload-modal" class="fixed inset-0 z-50 bg-[#001224]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-keller-card border border-keller-border rounded-2xl w-full max-w-2xl p-6 space-y-4 shadow-2xl relative">
+      <div class="flex items-center justify-between border-b border-keller-border pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-keller-yellow"></i>
+          <span>Upload Manuals, SOPs, Checklists & Diagrams</span>
+        </h3>
+        <button type="button" onclick="closeUploadModal()" aria-label="Close Upload Modal" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div id="drop-zone" onclick="document.getElementById('file-input').click()" 
+        ondragover="event.preventDefault(); this.classList.add('border-keller-yellow', 'bg-keller-yellow/5');"
+        ondragleave="this.classList.remove('border-keller-yellow', 'bg-keller-yellow/5');"
+        ondrop="handleFileDrop(event)"
+        class="border-2 border-dashed border-keller-border hover:border-keller-yellow rounded-xl p-8 text-center cursor-pointer bg-[#001224] transition">
+        <i class="fa-solid fa-folder-plus text-keller-yellow text-3xl mb-2"></i>
+        <p class="text-sm font-bold text-slate-200">Click to Browse or Drag & Drop Files Here</p>
+        <p class="text-xs text-slate-400 mt-1">Supports PDF (.pdf), Word (.docx), Excel (.xlsx, .xls, .csv), Text (.txt), and Images (.png, .jpg, .webp)</p>
+        <input type="file" id="file-input" class="hidden" multiple accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.png,.jpg,.jpeg,.webp" onchange="handleFileSelect(this)">
+      </div>
+
+      <div id="upload-status-box" class="hidden bg-[#001224] border border-keller-border rounded-xl p-4 space-y-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-keller-yellow">
+          <i class="fa-solid fa-spinner animate-spin"></i>
+          <span id="upload-status-text">Parsing document text and extracting images...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VAULT MANAGEMENT MODAL -->
+  <div id="vault-modal" class="fixed inset-0 z-50 bg-[#001224]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-keller-card border border-keller-border rounded-2xl w-full max-w-3xl p-6 space-y-4 shadow-2xl relative max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-keller-border pb-3 shrink-0">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-box-archive text-keller-yellow"></i>
+          <span>Uploaded Document Vault (<span id="vault-modal-count">0</span>)</span>
+        </h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearAllDocs()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold px-3 py-1.5 rounded-lg">Clear All</button>
+          <button type="button" onclick="closeDocVaultModal()" aria-label="Close Vault" class="text-slate-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+      </div>
+      <div id="vault-list-container" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // STORAGE & APPLICATION STATE (INDEXEDDB PERSISTENCE)
+    // =========================================================================
+    const DB_NAME = 'KellerMachineryCleanDB_v3';
+    const STORE_NAME = 'documents';
+    let appDocs = [];
+    let currentAppLanguage = 'en';
+    let activeCategoryFilter = 'ALL';
+    let activeReaderDoc = null;
+    let activeReaderPage = 1;
+    let readerCategorisedMode = true;
+    let liveSearchTimer = null;
+
+    // =========================================================================
+    // MULTI-LANGUAGE DICTIONARY (EN, TA, HI, BN, MY)
+    // =========================================================================
+    const TRANSLATIONS = {
+      en: {
+        subtitle: "Geotechnical Machinery & Equipment Knowledge Locator",
+        heroTitle: "Keller Geotechnical AI Locator",
+        heroDesc: "Upload SOPs, checklists & manuals. Searches automatically merge and group related points from every matching document into Safety, Inspection, Maintenance, Troubleshooting & Technical Specs.",
+        verifiedBadge: "Cross-Document Category Synthesis",
+        searchPlaceholder: "Search equipment (e.g. 'S700', 'RCCB', 'M5', 'Genset', 'Silica'), or leave blank to merge all docs...",
+        searchBtn: "Categorise & Find",
+        filterLabel: "Filter Section:",
+        vaultBtn: "Vault",
+        addDocBtn: "Add Manual / Image / SOP",
+        sourceDocsHeader: "Source Documents & Diagrams",
+        openDocBtn: "Open Reader ➔",
+        catLabels: {
+          safety: "Safety, LOTO & Statutory Earthing Protection",
+          inspection: "Inspection, Receiving & Functional Testing",
+          maintenance: "Maintenance, Servicing & Lubrication",
+          troubleshooting: "Troubleshooting, Faults & Replacement Triggers",
+          specs: "Technical Specifications, Thresholds & Wiring",
+          general: "General Operational Notes"
+        },
+        toastLang: "Language switched to English"
+      },
+      ta: {
+        subtitle: "புவிசார் தொழில்நுட்ப எந்திரங்கள் தகவல் அமைப்பு",
+        heroTitle: "கெல்லர் புவிசார் தொழில்நுட்ப AI தேடலகம்",
+        heroDesc: "SOPகள் மற்றும் கையேடுகளைப் பதிவேற்றவும். அனைத்து ஆவணங்களிலிருந்தும் தொடர்புடைய குறிப்புகள் வகைப்படுத்தப்பட்டு ஒருங்கிணைக்கப்படும்.",
+        verifiedBadge: "ஒருங்கிணைந்த வகை வாரியான குறிப்புகள்",
+        searchPlaceholder: "உபகரணம் அல்லது பழுதைத் தேடுங்கள் (எ.கா. S700, RCCB, M5)...",
+        searchBtn: "வகைப்படுத்து & தேடு",
+        filterLabel: "பிரிவு வடிகட்டி:",
+        vaultBtn: "சேமிப்பகம்",
+        addDocBtn: "புதிய SOP / கையேடு சேர்",
+        sourceDocsHeader: "மூல ஆவணங்கள் & வரைபடங்கள்",
+        openDocBtn: "ஆவணத்தைத் திற ➔",
+        catLabels: {
+          safety: "பாதுகாப்பு, LOTO & எர்த்திங் விதிகள்",
+          inspection: "ஆய்வு & செயல்பாட்டு சோதனை",
+          maintenance: "பராமரிப்பு & உயவுத்தன்மை (Servicing)",
+          troubleshooting: "பழுதுநீக்கம் & கோளாறு கண்டறிதல்",
+          specs: "தொழில்நுட்ப விவரக்குறிப்புகள் & வரம்புகள்",
+          general: "பொதுவான செயல்பாட்டு குறிப்புகள்"
+        },
+        toastLang: "மொழி தமிழுக்கு மாற்றப்பட்டது"
+      },
+      hi: {
+        subtitle: "जियोटेक्निकल मशीनरी ज्ञान लोकेटर",
+        heroTitle: "केलर जियोटेक्निकल एआई लोकेटर",
+        heroDesc: "SOP, चेकलिस्ट और मैनुअल अपलोड करें। सभी संबंधित दस्तावेजों से बिंदु स्वचालित रूप से श्रेणियों में एकत्र होकर दिखेंगे।",
+        verifiedBadge: "क्रॉस-डॉक्यूमेंट श्रेणी सारांश",
+        searchPlaceholder: "उपकरण या खराबी खोजें (जैसे 'S700', 'RCCB', 'M5', 'Genset')...",
+        searchBtn: "वर्गीकृत करें और खोजें",
+        filterLabel: "अनुभाग फ़िल्टर:",
+        vaultBtn: "तिजोरी",
+        addDocBtn: "मैनुअल / SOP जोड़ें",
+        sourceDocsHeader: "स्रोत दस्तावेज़ और आरेख",
+        openDocBtn: "दस्तावेज़ खोलें ➔",
+        catLabels: {
+          safety: "सुरक्षा, LOTO और अर्थिंग संरक्षण",
+          inspection: "निरीक्षण और कार्यात्मक परीक्षण",
+          maintenance: "रखरखाव, सर्विसिंग और स्नेहन",
+          troubleshooting: "समस्या निवारण और खराबी सुधार",
+          specs: "तकनीकी विनिर्देश, मानक और वायरिंग",
+          general: "सामान्य परिचालन बिंदु"
+        },
+        toastLang: "भाषा हिन्दी में बदल दी गई है"
+      },
+      bn: {
+        subtitle: "জিওটেকনিক্যাল যন্ত্রপাতি জ্ঞান লোকেটর",
+        heroTitle: "কেলার জিওটেকনিক্যাল এআই লোকেটর",
+        heroDesc: "SOP, চেকলিস্ট এবং ম্যানুয়াল আপলোড করুন। প্রতিটি নথির সম্পর্কিত পয়েন্টগুলো স্বয়ংক্রিয়ভাবে বিভাগ অনুযায়ী একত্রিত হবে।",
+        verifiedBadge: "ক্রস-ডকুমেন্ট বিভাগ সারসংক্ষেপ",
+        searchPlaceholder: "যন্ত্রপাতি বা ত্রুটি অনুসন্ধান করুন (যেমন 'S700', 'RCCB', 'M5')...",
+        searchBtn: "শ্রেণীবদ্ধ করুন ও খুঁজুন",
+        filterLabel: "বিভাগ ফিল্টার:",
+        vaultBtn: "ভল্ট",
+        addDocBtn: "ম্যানুয়াল / SOP যোগ করুন",
+        sourceDocsHeader: "মূল নথি এবং ডায়াগ্রাম",
+        openDocBtn: "নথি খুলুন ➔",
+        catLabels: {
+          safety: "নিরাপত্তা, LOTO এবং আর্থিং সুরক্ষা",
+          inspection: "পরিদর্শন এবং কার্যকারিতা পরীক্ষা",
+          maintenance: "রক্ষণাবেক্ষণ, সার্ভিসিং এবং লুব্রিকেশন",
+          troubleshooting: "ত্রুটি সমাধান এবং মেরামত",
+          specs: "প্রযুক্তিগত বিবরণ, মানদণ্ড এবং ওয়্যারিং",
+          general: "সাধারণ কার্যনির্বাহী নোট"
+        },
+        toastLang: "ভাষা বাংলায় পরিবর্তন করা হয়েছে"
+      },
+      my: {
+        subtitle: "ဘူမိနည်းပညာဆိုင်ရာ စက်ယန္တရားများ အချက်အလက် ရှာဖွေရေးစနစ်",
+        heroTitle: "Keller ဘူမိနည်းပညာ AI ရှာဖွေရေးစနစ်",
+        heroDesc: "SOP များ၊ စစ်ဆေးရေးစာရင်းများနှင့် လက်စွဲစာအုပ်များကို တင်ပါ။ ရှာဖွေမှုရလဒ်များကို ဘေးကင်းရေး၊ စစ်ဆေးရေး၊ ပြုပြင်ထိန်းသိမ်းရေး၊ ပြဿနာဖြေရှင်းရေးနှင့် နည်းပညာအချက်အလက်များ အဖြစ် အလိုအလျောက် အမျိုးအစားခွဲ၍ စုစည်းဖော်ပြပေးပါမည်။",
+        verifiedBadge: "စာရွက်စာတမ်းအားလုံးမှ အမျိုးအစားအလိုက် စုစည်းချက်",
+        searchPlaceholder: "စက်ပစ္စည်း သို့မဟုတ် ချို့ယွင်းချက် ရှာဖွေပါ (ဥပမာ 'S700', 'RCCB', 'M5', 'Genset')...",
+        searchBtn: "အမျိုးအစားခွဲ၍ ရှာမည်",
+        filterLabel: "အပိုင်းရွေးချယ်ရန်:",
+        vaultBtn: "စာရွက်စာတမ်းသိုလှောင်ရုံ",
+        addDocBtn: "လက်စွဲစာအုပ် / SOP အသစ်ထည့်မည်",
+        sourceDocsHeader: "မူရင်းစာရွက်စာတမ်းများနှင့် ပုံကြမ်းများ",
+        openDocBtn: "စာဖတ်စနစ်ဖွင့်မည် ➔",
+        catLabels: {
+          safety: "ဘေးကင်းရေး၊ LOTO နှင့် မြေစိုက်ကြိုး (Earthing) ကာကွယ်မှု",
+          inspection: "စစ်ဆေးခြင်း၊ လက်ခံခြင်းနှင့် လုပ်ဆောင်ချက် စမ်းသပ်ခြင်း",
+          maintenance: "ပြုပြင်ထိန်းသိမ်းခြင်း၊ ဝန်ဆောင်မှုပေးခြင်းနှင့် ချောဆီထည့်ခြင်း",
+          troubleshooting: "ပြဿနာဖြေရှင်းခြင်း၊ ချို့ယွင်းချက်များနှင့် အစားထိုးလဲလှယ်ခြင်း",
+          specs: "နည်းပညာဆိုင်ရာ သတ်မှတ်ချက်များ၊ စံနှုန်းများနှင့် ဝါယာသွယ်တန်းမှု",
+          general: "အထွေထွေ လုပ်ငန်းလည်ပတ်မှု မှတ်စုများ"
+        },
+        toastLang: "ဘာသာစကားကို မြန်မာဘာသာသို့ ပြောင်းလဲပြီးပါပြီ"
+      }
+    };
+
+    // =========================================================================
+    // ENRICHED KELLER ELECTRICAL & MECHANICAL CLASSIFIER RULES
+    // =========================================================================
+    const CATEGORY_META = {
+      safety: {
+        icon: 'fa-shield-halved',
+        colorText: 'text-rose-400',
+        borderClass: 'border-rose-500/40',
+        bgBadge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        keywords: [
+          'loto', 'lockout', 'tagout', 'isolation', 'isolate', 'danger', 'warning', 'hazard', 'hazardous',
+          'ppe', 'personal protective equipment', 'trained operator', 'authorized', 'non-authorised', 'barricaded',
+          'zero energy', 'de-energize', 'high voltage', 'shock', 'earthing', 'earthed', 'earth cable', 'earth rod',
+          'earth chamber', 'earth bar', 'tn-s', 'tns', 'ground', 'grounding', 'elcb', 'rccb', 'trip test',
+          'earth fault protection', 'lightning protection', 'air terminal', 'bi-metallic', 'down conductor',
+          'direct contact', 'wet surface', 'non-insulation', 'emergency', 'e-stop', 'safety', 'ss650',
+          'licence electrical worker', 'lew', 'certified', 'prohibited', 'anti 2 block', 'a2b', 'aircraft light',
+          'guarding', 'doors are closed'
+        ]
+      },
+      troubleshooting: {
+        icon: 'fa-triangle-exclamation',
+        colorText: 'text-amber-400',
+        borderClass: 'border-amber-500/40',
+        bgBadge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        keywords: [
+          'troubleshoot', 'fault', 'error', 'alarm', 'fail', 'failed', 'failure', 'trip', 'tripped',
+          'overcurrent', 'overvoltage', 'short circuit', 'blown', 'damaged', 'damage', 'defect', 'loose',
+          'overheating', 'abnormal', 'rectify', 'repair', 'replace', 'required to change', 'need to change',
+          'not good', 'not satisfactory', 'problem', 'jammed', 'difficult to rotate', 'rustiness',
+          'wear & tear', 'corrosion', 'inverse phase', 'escalate', 'kgs', 'symptom', 'cause', 'remedy',
+          'no power', 'not working', 'bearing sound'
+        ]
+      },
+      maintenance: {
+        icon: 'fa-wrench',
+        colorText: 'text-emerald-400',
+        borderClass: 'border-emerald-500/40',
+        bgBadge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        keywords: [
+          'maintenance', 'service', 'servicing', 'clean', 'cleaning', 'cleanliness', 'lubricate', 'grease',
+          'greasing', 'oil level', 'tighten', 'torque', 'calibrate', 'calibration', 'touch screen calibration',
+          'filter', 'battery', 'preventive', 'schedule', 'interval', 'periodic', 'fortnightly', 'weekly',
+          'monthly', '6 months', 'overhaul', 'flush', 'drain', 'refill', 'wear', 'rolled and tidy',
+          'properly supported', 'attachment bolt', 'mounting bolts', 'terminal nut', 'cable gland', 'checklist'
+        ]
+      },
+      inspection: {
+        icon: 'fa-clipboard-check',
+        colorText: 'text-cyan-400',
+        borderClass: 'border-cyan-500/40',
+        bgBadge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+        keywords: [
+          'inspect', 'inspection', 'check', 'verify', 'test', 'testing', 'functional', 'receiving',
+          'logbook', 'record', 'measure', 'multimeter', 'clamp', 'ampere meter', 'volt meter',
+          'frequency display', 'temperature display', 'selector switch', 'depth pulley', 'depth sensor',
+          'm5', 'crane box', 'silo', 'mixer', 'agitator', 'mission pump', 'peak pump', 'sts pump',
+          'high cavity pump', 'screw feeder', 'load cell', 'weighing scale', 'actuator valve',
+          'limit switch', 'boom angle', 'horn', 'revolving light', 'swing buzzer', 'crawler movement',
+          'wiper', 'aircon', 'camera', 'spot light', 'working condition', 'free from defect', 'satisfactory'
+        ]
+      },
+      specs: {
+        icon: 'fa-microchip',
+        colorText: 'text-indigo-400',
+        borderClass: 'border-indigo-500/40',
+        bgBadge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        keywords: [
+          '24v', '24 vdc', '230v', '400v', '440v', '440 volt', '60 hz', '60hz', 'vac', 'vdc',
+          'ups', '21.5v', '180s', 'fuse', 'fuses', 'relay', 'elr', 'uvr', 'mccb', 'mcb', '30ma', '300ma',
+          '0.1s', '63a', '100a', '5 - 50 ohms', '1m ohm', '7 sec', '3mm', 'dn03', 'dn04',
+          'penetration mode', 'compaction mode', 'winding resistance', 'start to delta', 'star-delta',
+          'terminal block', 'pinout', 'wiring', 'schematic', 'single line diagram', 'diagram',
+          'ipc', 'plc', 'inverter', 'frequency inverter', 'ip65', 'bar', 'psi', 'amp', 'hz', 'kw',
+          'rs-485', 'canbus', 'connector', 'rating', 'hours meter', 'serial no'
+        ]
+      }
+    };
+
+    /**
+     * Scores a sentence against operational keyword dictionaries
+     * to assign the most relevant category for mechanics and electricians.
+     */
+    function classifySentence(sentence) {
+      const lower = sentence.toLowerCase();
+      let bestCat = 'general';
+      let highestScore = 0;
+
+      for (const [catKey, meta] of Object.entries(CATEGORY_META)) {
+        let score = 0;
+        for (const kw of meta.keywords) {
+          if (lower.includes(kw)) {
+            score += (kw.length > 5 ? 2 : 1);
+          }
+        }
+        if (score > highestScore) {
+          highestScore = score;
+          bestCat = catKey;
+        }
+      }
+      return bestCat;
+    }
+
+    /**
+     * Strips repetitive form checkbox columns, revision footers, and noise
+     * to produce crisp, deduplicated technical bullet points.
+     */
+    function extractCleanBulletPoints(rawText) {
+      if (!rawText) return [];
+      let normalized = rawText
+        .replace(/\r\n/g, '\n')
+        .replace(/\b(Yes\s*\|\s*No\s*\|\s*(Not\s*Available|Required\s*to\s*change)|Good\s*\|\s*Not\s*Good\s*\|\s*Need\s*to\s*Change|Good\s*\|\s*Problem\s*\|\s*Not\s*Applicable|Available\s*\|\s*Not\s*Available)\b/gi, '')
+        .replace(/\b(Rev\s*0-[A-Z0-9\s\-]+|DOCUMENT IS UNCONTROLLED IN HARD COPY FORMAT|\*Please fill up if available\.)\b/gi, '')
+        .replace(/([•▪●►\-])\s+/g, '\n$1 ')
+        .replace(/(\d+\.\s+[A-Z])/g, '\n$1')
+        .replace(/\?\s+/g, '?\n');
+
+      let rawSegments = normalized.split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9])/);
+      let points = [];
+      let seen = new Set();
+
+      for (let seg of rawSegments) {
+        let clean = seg
+          .replace(/^[•▪●►\-\*\|\d\.]+\s*/, '')
+          .replace(/\|+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (clean.length < 15 || clean.length > 260) continue;
+        if (/^(page \d+|section \d+|table of contents|s\/n|full name|yes|no|not available|required to change|remarks|inspection photos|checked by|date of inspection|site name|site number|team of inspection)$/i.test(clean)) continue;
+
+        let fingerprint = clean.toLowerCase().slice(0, 50);
+        if (!seen.has(fingerprint)) {
+          seen.add(fingerprint);
+          clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+          if (!/[.!?]$/.test(clean)) clean += '.';
+          points.push(clean);
+        }
+      }
+      return points;
+    }
+
+    /**
+     * Groups extracted points from a document into operational categories
+     * and ranks query-matching items at the top.
+     */
+    function categoriseDocumentText(fullText, queryFilter = '') {
+      const points = extractCleanBulletPoints(fullText);
+      const q = queryFilter.toLowerCase().trim();
+      const grouped = {
+        safety: [],
+        inspection: [],
+        maintenance: [],
+        troubleshooting: [],
+        specs: [],
+        general: []
+      };
+
+      for (const pt of points) {
+        const cat = classifySentence(pt);
+        grouped[cat].push(pt);
+      }
+
+      if (q) {
+        const tokens = q.split(/\s+/).filter(t => t.length > 1);
+        for (const key of Object.keys(grouped)) {
+          grouped[key].sort((a, b) => {
+            const aMatch = tokens.some(t => a.toLowerCase().includes(t)) ? 1 : 0;
+            const bMatch = tokens.some(t => b.toLowerCase().includes(t)) ? 1 : 0;
+            return bMatch - aMatch;
+          });
+        }
+      }
+
+      return grouped;
+    }
+
+    // =========================================================================
+    // INDEXEDDB PERSISTENCE LAYER
+    // =========================================================================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadAppDocs() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          appDocs = req.result || [];
+          updateVaultBadges();
+          if (appDocs.length > 0) {
+            executeSearch('');
+          }
+        };
+      } catch (e) {
+        appDocs = [];
+        updateVaultBadges();
+      }
+    }
+
+    async function saveDocToDB(doc) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(doc);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteDocFromDB(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function updateVaultBadges() {
+      const badge = document.getElementById('vault-count-badge');
+      const modalBadge = document.getElementById('vault-modal-count');
+      if (badge) badge.textContent = appDocs.length;
+      if (modalBadge) modalBadge.textContent = appDocs.length;
+    }
+
+    // =========================================================================
+    // CLIENT-SIDE MULTI-FORMAT FILE PARSER (PDF, DOCX, XLSX/CSV, TXT, IMAGES)
+    // =========================================================================
+    function handleFileDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-keller-yellow', 'bg-keller-yellow/5');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        processUploadedFiles(e.dataTransfer.files);
+      }
+    }
+
+    function handleFileSelect(input) {
+      if (input.files && input.files.length > 0) {
+        processUploadedFiles(input.files);
+        input.value = '';
+      }
+    }
+
+    async function processUploadedFiles(fileList) {
+      const statusBox = document.getElementById('upload-status-box');
+      const statusText = document.getElementById('upload-status-text');
+      statusBox.classList.remove('hidden');
+
+      for (const file of Array.from(fileList)) {
+        statusText.textContent = `Parsing & categorising "${file.name}"...`;
+        try {
+          const parsedDoc = await parseSingleFile(file);
+          await saveDocToDB(parsedDoc);
+          appDocs.push(parsedDoc);
+        } catch (err) {
+          console.error('File parse error:', err);
+          showToast(`Error parsing ${file.name}`);
+        }
+      }
+
+      statusBox.classList.add('hidden');
+      updateVaultBadges();
+      closeUploadModal();
+      showToast(`Added ${fileList.length} document(s) & merged into categories`);
+      executeSearch(document.getElementById('main-query-input').value.trim());
+    }
+
+    async function parseSingleFile(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const docObj = {
+        id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: file.name.replace(/\.[^/.]+$/, ''),
+        fileName: file.name,
+        fileType: ext.toUpperCase(),
+        uploadedAt: new Date().toLocaleDateString(),
+        pages: {}
+      };
+
+      if (ext === 'pdf' && window.pdfjsLib) {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map(item => item.str).join(' ');
+          
+          // Render first 4 pages as canvas JPEG thumbnails for visual diagram preview
+          let pageImages = [];
+          if (p <= 4) {
+            const viewport = page.getViewport({ scale: 1.0 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            pageImages.push(canvas.toDataURL('image/jpeg', 0.75));
+          }
+          docObj.pages[p] = { section: `Page ${p}`, content: pageText, images: pageImages };
+        }
+      } else if (ext === 'docx' && window.mammoth) {
+        const arrayBuffer = await file.arrayBuffer();
+        const textRes = await mammoth.extractRawText({ arrayBuffer });
+        const htmlRes = await mammoth.convertToHtml({ arrayBuffer });
+        
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = htmlRes.value;
+        const imgs = Array.from(tempDiv.querySelectorAll('img')).map(img => img.src).filter(Boolean);
+
+        const fullText = textRes.value || '';
+        const chunks = fullText.match(/[\s\S]{1,1800}(?:\n|$)/g) || [fullText];
+        chunks.forEach((chunk, idx) => {
+          docObj.pages[idx + 1] = {
+            section: `Section ${idx + 1}`,
+            content: chunk.trim(),
+            images: idx === 0 ? imgs : []
+          };
+        });
+      } else if ((ext === 'xlsx' || ext === 'xls' || ext === 'csv') && window.XLSX) {
+        const arrayBuffer = await file.arrayBuffer();
+        const wb = XLSX.read(arrayBuffer, { type: 'array' });
+        wb.SheetNames.forEach((sheetName, idx) => {
+          const csv = XLSX.utils.sheet_to_csv(wb.Sheets[sheetName]);
+          docObj.pages[idx + 1] = {
+            section: `Sheet: ${sheetName}`,
+            content: csv.replace(/,/g, ' | '),
+            images: []
+          };
+        });
+      } else if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+        docObj.pages[1] = {
+          section: 'Diagram / Photo Attachment',
+          content: `Visual schematic or equipment photo: ${docObj.title}. Click image thumbnail to inspect full resolution.`,
+          images: [dataUrl]
+        };
+      } else {
+        const txt = await file.text();
+        docObj.pages[1] = { section: 'Document Text', content: txt, images: [] };
+      }
+
+      if (Object.keys(docObj.pages).length === 0) {
+        docObj.pages[1] = { section: 'Page 1', content: 'No readable text extracted.', images: [] };
+      }
+
+      return docObj;
+    }
+
+    // =========================================================================
+    // LIVE SEARCH, CATEGORY FILTERING & CROSS-DOCUMENT SYNTHESIS RENDERER
+    // =========================================================================
+    function setCategoryFilter(cat) {
+      activeCategoryFilter = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add('bg-keller-yellow', 'text-keller-dark');
+          btn.classList.remove('bg-[#001224]');
+        } else {
+          btn.classList.remove('bg-keller-yellow', 'text-keller-dark');
+          btn.classList.add('bg-[#001224]');
+        }
+      });
+      if (!document.getElementById('ai-answer-section').classList.contains('hidden') || appDocs.length > 0) {
+        executeSearch(document.getElementById('main-query-input').value.trim());
+      }
+    }
+
+    function handleLiveSearchInput() {
+      clearTimeout(liveSearchTimer);
+      liveSearchTimer = setTimeout(() => {
+        if (appDocs.length > 0) {
+          executeSearch(document.getElementById('main-query-input').value.trim());
+        }
+      }, 200);
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      executeSearch(document.getElementById('main-query-input').value.trim());
+    }
+
+    function executeSearch(query) {
+      const q = query.toLowerCase();
+      const t = TRANSLATIONS[currentAppLanguage] || TRANSLATIONS.en;
+
+      const matchedDocs = appDocs.filter(doc => {
+        if (!q) return true;
+        const allText = Object.values(doc.pages).map(p => p.content).join(' ').toLowerCase();
+        return doc.title.toLowerCase().includes(q) || doc.fileName.toLowerCase().includes(q) || allText.includes(q);
+      });
+
+      const titleEl = document.getElementById('ans-query-title');
+      const countEl = document.getElementById('ans-match-count');
+      const catContainer = document.getElementById('categorised-summary-container');
+      const cardsContainer = document.getElementById('ans-jump-cards-container');
+
+      titleEl.textContent = q ? `Cross-Document Categorised Summary: "${query}"` : `All Uploaded Documents — Unified Category Breakdown`;
+      countEl.textContent = `${matchedDocs.length} Document(s) Merged`;
+
+      catContainer.innerHTML = '';
+      cardsContainer.innerHTML = '';
+
+      if (matchedDocs.length === 0) {
+        catContainer.innerHTML = `
+          <div class="bg-[#001224] border border-keller-border rounded-xl p-6 text-center space-y-2">
+            <i class="fa-solid fa-folder-open text-keller-yellow text-2xl"></i>
+            <p class="text-sm font-bold text-slate-200">${appDocs.length === 0 ? 'Your Vault is currently empty.' : `No matches found for "${query}".`}</p>
+            <p class="text-xs text-slate-400">Click <strong>"Add Manual / Image / SOP"</strong> in the top bar to upload PDFs, Word docs, Excel sheets, or schematics.</p>
+          </div>`;
+        document.getElementById('ai-answer-section').classList.remove('hidden');
+        return;
+      }
+
+      // Aggregate and deduplicate related points across all matched documents by category
+      const aggregatedCategories = {
+        safety: [],
+        inspection: [],
+        maintenance: [],
+        troubleshooting: [],
+        specs: [],
+        general: []
+      };
+
+      matchedDocs.forEach(doc => {
+        const combinedText = Object.values(doc.pages).map(p => p.content).join('\n');
+        const docGrouped = categoriseDocumentText(combinedText, q);
+
+        for (const catKey of Object.keys(aggregatedCategories)) {
+          let candidatePoints = docGrouped[catKey];
+          if (q) {
+            const directHits = candidatePoints.filter(pt => pt.toLowerCase().includes(q));
+            if (directHits.length > 0) candidatePoints = directHits;
+          }
+
+          candidatePoints.slice(0, 8).forEach(pt => {
+            const normKey = catKey + ':' + pt.toLowerCase().slice(0, 48);
+            const existing = aggregatedCategories[catKey].find(item => item.normKey === normKey);
+            if (existing) {
+              if (!existing.sources.some(s => s.id === doc.id)) {
+                existing.sources.push({ id: doc.id, title: doc.title });
+              }
+            } else {
+              aggregatedCategories[catKey].push({
+                normKey,
+                text: pt,
+                sources: [{ id: doc.id, title: doc.title }]
+              });
+            }
+          });
+        }
+      });
+
+      const displayOrder = ['safety', 'inspection', 'maintenance', 'troubleshooting', 'specs', 'general'];
+      let renderedAnyCategory = false;
+
+      displayOrder.forEach(catKey => {
+        if (activeCategoryFilter !== 'ALL' && activeCategoryFilter !== catKey) return;
+        const items = aggregatedCategories[catKey];
+        if (!items || items.length === 0) return;
+
+        renderedAnyCategory = true;
+        const meta = CATEGORY_META[catKey] || { icon: 'fa-circle-dot', colorText: 'text-slate-300', borderClass: 'border-keller-border', bgBadge: 'bg-slate-800 text-slate-300 border-slate-700' };
+        const catTitle = t.catLabels[catKey] || catKey.toUpperCase();
+
+        const block = document.createElement('div');
+        block.className = `bg-[#001224] border ${meta.borderClass} rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg`;
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between border-b border-keller-border/70 pb-2.5';
+        header.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid ${meta.icon} ${meta.colorText} text-base"></i>
+            <h3 class="font-extrabold text-sm sm:text-base ${meta.colorText}">${catTitle}</h3>
+          </div>
+          <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-md border ${meta.bgBadge}">${items.length} pts</span>
+        `;
+
+        const ul = document.createElement('ul');
+        ul.className = 'space-y-2.5 text-xs sm:text-sm text-slate-200';
+
+        items.forEach(item => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2.5 leading-relaxed';
+
+          const sourceBadges = item.sources.map(src =>
+            `<button type="button" onclick="openDocById('${src.id}')" class="ml-1.5 inline-flex items-center gap-1 text-[10px] font-mono text-keller-yellow/90 hover:text-keller-yellow bg-keller-card hover:bg-slate-800 border border-keller-border px-1.5 py-0.5 rounded transition cursor-pointer"><i class="fa-solid fa-file-lines text-[9px]"></i>${escapeHtml(src.title)}</button>`
+          ).join('');
+
+          li.innerHTML = `
+            <span class="${meta.colorText} mt-1 text-xs shrink-0"><i class="fa-solid fa-caret-right"></i></span>
+            <div class="flex-1">
+              <span>${highlightQueryTerms(escapeHtml(item.text), q)}</span>
+              ${sourceBadges}
+            </div>
+          `;
+          ul.appendChild(li);
+        });
+
+        block.appendChild(header);
+        block.appendChild(ul);
+        catContainer.appendChild(block);
+      });
+
+      if (!renderedAnyCategory) {
+        catContainer.innerHTML = `<p class="text-xs text-slate-400 bg-[#001224] p-4 rounded-xl border border-keller-border">No points found under the selected category filter. Click <strong>"All Categories"</strong> above to view all extracted sections.</p>`;
+      }
+
+      // Render source document cards with visual diagram thumbnails
+      matchedDocs.forEach(doc => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#001224] border border-keller-border p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+        const leftSide = document.createElement('div');
+        leftSide.className = 'flex items-center gap-3 min-w-0';
+
+        let firstImg = null;
+        for (const p of Object.values(doc.pages)) {
+          if (p.images && p.images.length > 0) { firstImg = p.images[0]; break; }
+        }
+
+        if (firstImg) {
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'w-20 h-14 bg-keller-card border border-keller-border hover:border-keller-yellow rounded-lg p-1 shrink-0 cursor-pointer flex items-center justify-center overflow-hidden';
+          const img = document.createElement('img');
+          img.src = firstImg;
+          img.alt = doc.title;
+          img.className = 'h-full w-full object-contain rounded';
+          thumbWrap.onclick = () => openImageLightbox(firstImg, doc.title);
+          thumbWrap.appendChild(img);
+          leftSide.appendChild(thumbWrap);
+        } else {
+          const iconBox = document.createElement('div');
+          iconBox.className = 'w-12 h-12 bg-keller-card border border-keller-border rounded-xl shrink-0 flex items-center justify-center text-keller-yellow font-mono text-xs font-bold';
+          iconBox.textContent = doc.fileType || 'DOC';
+          leftSide.appendChild(iconBox);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'min-w-0';
+        meta.innerHTML = `
+          <h4 class="font-bold text-white text-sm truncate hover:text-keller-yellow cursor-pointer">${escapeHtml(doc.title)}</h4>
+          <p class="text-xs text-slate-400 font-mono">${escapeHtml(doc.fileName)} • ${Object.keys(doc.pages).length} Page(s)</p>
+        `;
+        meta.onclick = () => openDocById(doc.id);
+        leftSide.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2 shrink-0';
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black text-xs px-3.5 py-2 rounded-lg transition';
+        openBtn.textContent = t.openDocBtn;
+        openBtn.onclick = () => openDocById(doc.id);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold px-3 py-2 rounded-lg transition';
+        delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        delBtn.title = 'Delete File';
+        delBtn.onclick = () => deleteDoc(doc.id);
+
+        actions.appendChild(openBtn);
+        actions.appendChild(delBtn);
+
+        card.appendChild(leftSide);
+        card.appendChild(actions);
+        cardsContainer.appendChild(card);
+      });
+
+      document.getElementById('ai-answer-section').classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function highlightQueryTerms(text, query) {
+      if (!query) return text;
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escaped})`, 'gi');
+      return text.replace(regex, '<mark class="bg-keller-yellow/25 text-keller-yellow font-bold px-1 rounded">$1</mark>');
+    }
+
+    // =========================================================================
+    // FULLSCREEN DOCUMENT READER (CATEGORISED POINTS VS RAW TEXT VIEW)
+    // =========================================================================
+    function openDocById(id) {
+      const doc = appDocs.find(d => d.id === id);
+      if (!doc) return;
+      activeReaderDoc = doc;
+      activeReaderPage = 1;
+      renderReaderPage();
+      document.getElementById('doc-reader-modal').classList.remove('hidden');
+    }
+
+    function toggleReaderMode() {
+      readerCategorisedMode = !readerCategorisedMode;
+      const btn = document.getElementById('reader-mode-toggle');
+      btn.innerHTML = readerCategorisedMode
+        ? '<i class="fa-solid fa-list-ul mr-1"></i> View: Categorised Points'
+        : '<i class="fa-solid fa-align-left mr-1"></i> View: Raw Document Text';
+      renderReaderPage();
+    }
+
+    function navigatePage(delta) {
+      if (!activeReaderDoc) return;
+      const total = Object.keys(activeReaderDoc.pages).length;
+      const next = activeReaderPage + delta;
+      if (next >= 1 && next <= total) {
+        activeReaderPage = next;
+        renderReaderPage();
+      }
+    }
+
+    function jumpToSelectedPage(val) {
+      activeReaderPage = parseInt(val, 10) || 1;
+      renderReaderPage();
+    }
+
+    function renderReaderPage() {
+      if (!activeReaderDoc) return;
+      const t = TRANSLATIONS[currentAppLanguage] || TRANSLATIONS.en;
+      const pageKeys = Object.keys(activeReaderDoc.pages);
+      const pageData = activeReaderDoc.pages[activeReaderPage] || { section: 'Page 1', content: '', images: [] };
+
+      document.getElementById('reader-doc-title').textContent = activeReaderDoc.title;
+      document.getElementById('reader-current-page').textContent = activeReaderPage;
+      document.getElementById('reader-total-pages').textContent = pageKeys.length;
+
+      const select = document.getElementById('reader-page-select');
+      const sidebar = document.getElementById('reader-pages-sidebar');
+      select.innerHTML = '';
+      sidebar.innerHTML = '';
+
+      pageKeys.forEach(pNum => {
+        const opt = document.createElement('option');
+        opt.value = pNum;
+        opt.textContent = `Page ${pNum}`;
+        if (parseInt(pNum, 10) === activeReaderPage) opt.selected = true;
+        select.appendChild(opt);
+
+        const sideBtn = document.createElement('button');
+        sideBtn.type = 'button';
+        sideBtn.className = `w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition ${parseInt(pNum, 10) === activeReaderPage ? 'bg-keller-yellow text-keller-dark' : 'bg-[#001224] text-slate-300 hover:bg-slate-800'}`;
+        sideBtn.textContent = `${pNum}. ${activeReaderDoc.pages[pNum].section || 'Page ' + pNum}`;
+        sideBtn.onclick = () => { activeReaderPage = parseInt(pNum, 10); renderReaderPage(); };
+        sidebar.appendChild(sideBtn);
+      });
+
+      const contentEl = document.getElementById('reader-page-content');
+      contentEl.innerHTML = '';
+
+      const banner = document.createElement('div');
+      banner.className = 'bg-keller-yellow/10 border border-keller-yellow/30 p-3 rounded-xl flex items-center justify-between';
+      banner.innerHTML = `<h4 class="font-bold text-keller-yellow text-xs uppercase">${escapeHtml(pageData.section)}</h4><span class="text-[11px] font-mono text-slate-400">${escapeHtml(activeReaderDoc.fileName)}</span>`;
+      contentEl.appendChild(banner);
+
+      if (readerCategorisedMode) {
+        const grouped = categoriseDocumentText(pageData.content);
+        const order = ['safety', 'inspection', 'maintenance', 'troubleshooting', 'specs', 'general'];
+        let hasAny = false;
+
+        order.forEach(catKey => {
+          const pts = grouped[catKey];
+          if (!pts || pts.length === 0) return;
+          hasAny = true;
+          const meta = CATEGORY_META[catKey] || { icon: 'fa-circle-dot', colorText: 'text-slate-300', borderClass: 'border-keller-border' };
+
+          const secBox = document.createElement('div');
+          secBox.className = `bg-[#001224] border ${meta.borderClass} rounded-xl p-4 space-y-2`;
+          secBox.innerHTML = `<h5 class="font-bold text-xs uppercase tracking-wider ${meta.colorText} flex items-center gap-2"><i class="fa-solid ${meta.icon}"></i> ${t.catLabels[catKey] || catKey}</h5>`;
+          
+          const ul = document.createElement('ul');
+          ul.className = 'list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-200';
+          pts.forEach(pt => {
+            const li = document.createElement('li');
+            li.textContent = pt;
+            ul.appendChild(li);
+          });
+          secBox.appendChild(ul);
+          contentEl.appendChild(secBox);
+        });
+
+        if (!hasAny) {
+          const fallback = document.createElement('p');
+          fallback.className = 'text-sm text-slate-300 whitespace-pre-line';
+          fallback.textContent = pageData.content;
+          contentEl.appendChild(fallback);
+        }
+      } else {
+        const rawBox = document.createElement('div');
+        rawBox.className = 'bg-[#001224] border border-keller-border p-4 rounded-xl text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed';
+        rawBox.textContent = pageData.content;
+        contentEl.appendChild(rawBox);
+      }
+
+      if (pageData.images && pageData.images.length > 0) {
+        const imgSection = document.createElement('div');
+        imgSection.className = 'pt-4 border-t border-keller-border space-y-2';
+        imgSection.innerHTML = `<h5 class="text-xs font-mono font-bold text-cyan-400 uppercase"><i class="fa-solid fa-image mr-1"></i> Attached Diagrams & Schematics (Click to Zoom)</h5>`;
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+
+        pageData.images.forEach((src, i) => {
+          const box = document.createElement('div');
+          box.className = 'bg-[#001224] border border-keller-border hover:border-cyan-400 rounded-xl p-2 cursor-pointer flex items-center justify-center';
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = `${activeReaderDoc.title} - Figure ${i + 1}`;
+          img.className = 'max-h-48 w-auto object-contain rounded';
+          box.onclick = () => openImageLightbox(src, `${activeReaderDoc.title} - Figure ${i + 1}`);
+          box.appendChild(img);
+          grid.appendChild(box);
+        });
+
+        imgSection.appendChild(grid);
+        contentEl.appendChild(imgSection);
+      }
+    }
+
+    // =========================================================================
+    // VAULT MANAGEMENT, LANGUAGE SWITCHING & MODAL CONTROLS
+    // =========================================================================
+    async function deleteDoc(id) {
+      await deleteDocFromDB(id);
+      appDocs = appDocs.filter(d => d.id !== id);
+      updateVaultBadges();
+      renderVaultList();
+      showToast('Document removed from Vault');
+      if (!document.getElementById('ai-answer-section').classList.contains('hidden')) {
+        executeSearch(document.getElementById('main-query-input').value.trim());
+      }
+    }
+
+    async function clearAllDocs() {
+      for (const doc of appDocs) {
+        await deleteDocFromDB(doc.id);
+      }
+      appDocs = [];
+      updateVaultBadges();
+      renderVaultList();
+      document.getElementById('ai-answer-section').classList.add('hidden');
+      showToast('All documents cleared');
+    }
+
+    function renderVaultList() {
+      const container = document.getElementById('vault-list-container');
+      container.innerHTML = '';
+      if (appDocs.length === 0) {
+        container.innerHTML = `<p class="text-slate-400 text-xs text-center py-6">No documents uploaded yet. Click "Add Manual / Image / SOP" to upload files.</p>`;
+        return;
+      }
+      appDocs.forEach(doc => {
+        const row = document.createElement('div');
+        row.className = 'bg-[#001224] border border-keller-border p-3.5 rounded-xl flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <h4 class="font-bold text-white text-sm truncate">${escapeHtml(doc.title)}</h4>
+            <p class="text-xs text-slate-400 font-mono">${escapeHtml(doc.fileName)} • ${Object.keys(doc.pages).length} Page(s)</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openDocById('${doc.id}'); closeDocVaultModal();" class="bg-keller-yellow text-keller-dark font-bold text-xs px-3 py-1.5 rounded-lg">Open</button>
+            <button type="button" onclick="deleteDoc('${doc.id}')" class="bg-red-500/10 text-red-400 border border-red-500/30 text-xs font-bold px-3 py-1.5 rounded-lg">Delete</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function changeAppLanguage(lang) {
+      currentAppLanguage = lang;
+      const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+      document.getElementById('ui-subtitle').textContent = t.subtitle;
+      document.getElementById('ui-hero-title').textContent = t.heroTitle;
+      document.getElementById('ui-hero-desc').textContent = t.heroDesc;
+      document.getElementById('ui-verified-badge').textContent = t.verifiedBadge;
+      document.getElementById('main-query-input').placeholder = t.searchPlaceholder;
+      document.getElementById('ui-search-btn').textContent = t.searchBtn;
+      document.getElementById('ui-filter-label').textContent = t.filterLabel;
+      document.getElementById('ui-vault-btn-text').innerHTML = `${t.vaultBtn} (<span id="vault-count-badge">${appDocs.length}</span>)`;
+      document.getElementById('ui-add-doc-btn').textContent = t.addDocBtn;
+      document.getElementById('ui-source-docs-header').textContent = t.sourceDocsHeader;
+
+      showToast(t.toastLang);
+      if (!document.getElementById('ai-answer-section').classList.contains('hidden')) {
+        executeSearch(document.getElementById('main-query-input').value.trim());
+      }
+      if (!document.getElementById('doc-reader-modal').classList.contains('hidden')) {
+        renderReaderPage();
+      }
+    }
+
+    function resetSearchHome() {
+      document.getElementById('main-query-input').value = '';
+      if (appDocs.length > 0) {
+        executeSearch('');
+      } else {
+        document.getElementById('ai-answer-section').classList.add('hidden');
+      }
+    }
+
+    function openImageLightbox(src, title) {
+      document.getElementById('lightbox-image').src = src;
+      document.getElementById('lightbox-title').innerHTML = `<i class="fa-solid fa-image text-keller-yellow"></i> <span>${escapeHtml(title)}</span>`;
+      document.getElementById('image-lightbox-modal').classList.remove('hidden');
+    }
+    function closeImageLightbox() { document.getElementById('image-lightbox-modal').classList.add('hidden'); }
+    function closeDocumentReader() { document.getElementById('doc-reader-modal').classList.add('hidden'); }
+    function openDocVaultModal() { renderVaultList(); document.getElementById('vault-modal').classList.remove('hidden'); }
+    function closeDocVaultModal() { document.getElementById('vault-modal').classList.add('hidden'); }
+    function openUploadModal() { document.getElementById('upload-modal').classList.remove('hidden'); }
+    function closeUploadModal() { document.getElementById('upload-modal').classList.add('hidden'); }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-keller-card border border-keller-yellow text-keller-yellow px-4 py-2.5 rounded-xl text-xs font-bold shadow-2xl flex items-center gap-2';
+      toast.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${escapeHtml(msg)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', loadAppDocs);
+  </script>
+</body>
+</html>
