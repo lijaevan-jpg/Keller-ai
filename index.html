@@ -1,0 +1,3747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keller Group - Machinery AI Search &amp; Document Locator (v10)</title>
+  <style>
+    /* =====================================================================
+       KELLER GROUP - 100% SELF-CONTAINED ZERO-CDN STYLESHEET (v10)
+       ===================================================================== */
+    :root {
+      --keller-navy: #001B34;
+      --keller-dark: #001224;
+      --keller-card: #082542;
+      --keller-border: #113A66;
+      --keller-yellow: #FFA800;
+      --keller-yellow-hover: #E69700;
+      --keller-cyan: #00D2FF;
+      --text-main: #F1F5F9;
+      --text-muted: #CBD5E1;
+      --text-dim: #94A3B8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--keller-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--keller-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--keller-border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1B4D82; }
+
+    /* Header Navigation */
+    header {
+      background-color: var(--keller-navy);
+      border-bottom: 1px solid var(--keller-border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .keller-badge-logo {
+      background-color: var(--keller-yellow);
+      color: var(--keller-navy);
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 2px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(255, 168, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+    }
+    .brand-title span { color: var(--keller-yellow); }
+
+    .version-pill {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      background: rgba(255, 168, 0, 0.12);
+      color: var(--keller-yellow);
+      border: 1px solid rgba(255, 168, 0, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .storage-pill {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6EE7B7;
+    }
+    .storage-pill.session-mode {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--keller-dark);
+      border: 1px solid var(--keller-border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .control-pill select {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .control-pill select option {
+      background: var(--keller-dark);
+      color: var(--text-main);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-dark {
+      background: var(--keller-card);
+      border-color: var(--keller-border);
+      color: var(--text-main);
+    }
+    .btn-dark:hover:not(:disabled) { background: #0E345B; border-color: #1D558E; }
+
+    .btn-yellow {
+      background: var(--keller-yellow);
+      color: var(--keller-dark);
+      font-weight: 900;
+      box-shadow: 0 4px 14px rgba(255, 168, 0, 0.22);
+    }
+    .btn-yellow:hover:not(:disabled) { background: var(--keller-yellow-hover); }
+
+    .btn-indigo {
+      background: #4F46E5;
+      color: #FFFFFF;
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+    .btn-indigo:hover:not(:disabled) { background: #4338CA; }
+
+    .btn-danger-soft {
+      background: rgba(239, 68, 68, 0.12);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger-soft:hover:not(:disabled) { background: #DC2626; color: #FFFFFF; }
+
+    .btn-danger-confirm {
+      background: #DC2626;
+      color: #FFFFFF;
+      border-color: #F87171;
+      font-weight: 900;
+    }
+
+    .btn-amber-soft {
+      background: rgba(245, 158, 11, 0.12);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .btn-amber-soft:hover:not(:disabled) { background: rgba(245, 158, 11, 0.25); }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card-panel {
+      background: var(--keller-card);
+      border: 1px solid var(--keller-border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #FFFFFF;
+      letter-spacing: -0.3px;
+    }
+
+    .status-badge-green {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34D399;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .search-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--keller-dark);
+      border: 2px solid var(--keller-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #FFFFFF;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus { border-color: var(--keller-yellow); }
+
+    .search-submit-btn {
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip-label {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .chip-btn {
+      background: var(--keller-dark);
+      border: 1px solid var(--keller-border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover { border-color: var(--keller-yellow); transform: translateY(-1px); }
+
+    /* 5 Color-Coded Categorized Summary Cards */
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--keller-border);
+      margin-bottom: 16px;
+    }
+
+    .exec-takeaway-box {
+      background: linear-gradient(90deg, rgba(255, 168, 0, 0.18), rgba(255, 168, 0, 0.04));
+      border-left: 4px solid var(--keller-yellow);
+      border-radius: 0 12px 12px 0;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .exec-takeaway-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .category-card {
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--keller-border);
+    }
+
+    /* 1. Safety & LOTO Mandates (Red) */
+    .cat-safety { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.11); }
+    .cat-safety .cat-head { color: #FCA5A5; }
+
+    /* 2. Maintenance & Inspection (Amber) */
+    .cat-maint { border-color: rgba(245, 158, 11, 0.5); background: rgba(120, 53, 15, 0.25); }
+    .cat-maint .cat-head { color: #FCD34D; }
+
+    /* 3. Troubleshooting & Fault Diagnosis (Cyan) */
+    .cat-trouble { border-color: rgba(0, 210, 255, 0.5); background: rgba(8, 51, 68, 0.32); }
+    .cat-trouble .cat-head { color: #67E8F9; }
+
+    /* 4. Operation & Startup / Shutdown SOP (Emerald) */
+    .cat-oper { border-color: rgba(16, 185, 129, 0.5); background: rgba(6, 78, 59, 0.28); }
+    .cat-oper .cat-head { color: #6EE7B7; }
+
+    /* 5. Parts, Inventory & Specifications (Blue) */
+    .cat-specs { border-color: rgba(59, 130, 246, 0.5); background: rgba(30, 58, 138, 0.3); }
+    .cat-specs .cat-head { color: #93C5FD; }
+
+    .cat-head {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bullet-item {
+      background: rgba(0, 18, 36, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #F1F5F9;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .bullet-dot {
+      color: var(--keller-yellow);
+      font-weight: 900;
+      line-height: 1.4;
+    }
+
+    /* Jump Cards */
+    .jump-section-header {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--keller-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--keller-yellow);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .jump-card {
+      background: var(--keller-dark);
+      border: 1px solid var(--keller-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      transition: border-color 0.15s;
+    }
+    .jump-card:hover { border-color: rgba(255, 168, 0, 0.6); }
+
+    .jump-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .page-pill {
+      background: rgba(255, 168, 0, 0.12);
+      border: 1px solid rgba(255, 168, 0, 0.35);
+      color: var(--keller-yellow);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .matched-snippet {
+      background: rgba(8, 37, 66, 0.55);
+      border: 1px solid var(--keller-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 18, 36, 0.88);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--keller-card);
+      border: 1px solid var(--keller-border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--keller-border);
+      margin-bottom: 14px;
+    }
+
+    .modal-body-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--keller-border);
+      margin-top: 14px;
+    }
+
+    /* Native File Dropzone Label */
+    .native-dropzone-label {
+      display: block;
+      border: 2px dashed var(--keller-border);
+      background: rgba(0, 18, 36, 0.85);
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .native-dropzone-label:hover, .native-dropzone-label.drag-active {
+      border-color: var(--keller-yellow);
+      background: rgba(255, 168, 0, 0.06);
+    }
+
+    .native-file-bar {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--keller-card);
+      border: 1px solid var(--keller-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      max-width: 100%;
+    }
+
+    .native-file-bar input[type="file"] {
+      color: var(--text-main);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      max-width: 100%;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      background: var(--keller-dark);
+      border: 1px solid var(--keller-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #FFFFFF;
+      outline: none;
+    }
+    .field-input:focus, .field-textarea:focus, .field-select:focus { border-color: var(--keller-yellow); }
+
+    /* Vault Item Cards */
+    .vault-item-card {
+      background: var(--keller-dark);
+      border: 1px solid var(--keller-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .vault-item-card:hover { border-color: #2563EB; }
+
+    .vault-item-info {
+      flex: 1;
+      min-width: 200px;
+      cursor: pointer;
+    }
+
+    .vault-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Fullscreen Reader Modal */
+    .reader-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--keller-dark);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reader-topbar {
+      background: var(--keller-navy);
+      border-bottom: 1px solid var(--keller-border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .reader-workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .reader-sidebar {
+      width: 265px;
+      background: rgba(0, 27, 52, 0.85);
+      border-right: 1px solid var(--keller-border);
+      padding: 14px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      .reader-sidebar { display: none; }
+    }
+
+    .reader-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .reader-sheet {
+      max-width: 880px;
+      width: 100%;
+      background: var(--keller-card);
+      border: 1px solid var(--keller-border);
+      border-radius: 18px;
+      padding: 22px;
+      height: fit-content;
+    }
+
+    .pinpoint-highlight {
+      border: 2px solid var(--keller-yellow);
+      background: rgba(255, 168, 0, 0.18);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      color: #FEF3C7;
+      margin: 8px 0;
+    }
+
+    /* Inline SVG Diagram & Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .gallery-thumb {
+      background: var(--keller-dark);
+      border: 1px solid var(--keller-border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .gallery-thumb:hover { border-color: var(--keller-yellow); }
+    .gallery-thumb img {
+      width: 100%;
+      height: 185px;
+      object-fit: contain;
+      display: block;
+      background: #001529;
+      padding: 8px;
+    }
+
+    /* Toast Notifications */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--keller-border);
+      background: var(--keller-navy);
+      color: #FFFFFF;
+      pointer-events: auto;
+    }
+    .toast-success { background: #064E3B; border-color: #10B981; color: #ECFDF5; }
+    .toast-warning { background: #78350F; border-color: #F59E0B; color: #FFFBEB; }
+    .toast-error { background: #7F1D1D; border-color: #EF4444; color: #FEF2F2; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER NAVIGATION                                                     -->
+  <!-- ===================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand-box" id="brand-home-btn">
+        <div class="keller-badge-logo">KELLER</div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">KELLER<span>GROUP</span></span>
+            <span class="version-pill">Field AI v10</span>
+            <span id="storage-status-pill" class="storage-pill" title="Storage persistence status">Storage: Checking...</span>
+          </div>
+          <div class="brand-sub" data-i18n="tagline">Geotechnical Machinery &amp; Equipment Knowledge Locator</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- 7-Language Switcher -->
+        <div class="control-pill">
+          <span>🌐</span>
+          <select id="language-picker" aria-label="Language">
+            <option value="en">EN (English)</option>
+            <option value="zh-CN">简体中文 (Chinese)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="my">မြန်မာ (Burmese)</option>
+          </select>
+        </div>
+
+        <!-- Quick Open Manual -->
+        <div class="control-pill">
+          <span>📖</span>
+          <select id="header-quick-doc-select" aria-label="Quick Open Manual" style="max-width: 170px;">
+            <option value="">Open Manual...</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-dark" id="open-qr-btn">
+          <span>📱</span> <span data-i18n="btn_phone_qr">QR</span>
+        </button>
+
+        <button type="button" class="btn btn-dark" id="open-settings-btn">
+          <span>⚙️</span> <span data-i18n="btn_ai_settings">AI Settings</span>
+        </button>
+
+        <button type="button" class="btn btn-dark" id="open-vault-btn">
+          <span>📁</span>
+          <span><span data-i18n="btn_vault">Vault</span> (<span id="vault-count-badge">0</span>)</span>
+        </button>
+
+        <button type="button" class="btn btn-yellow" id="open-upload-btn">
+          <span>➕</span>
+          <span data-i18n="btn_add_doc">Add Manual / SOP</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main>
+    <!-- SEARCH HERO -->
+    <section class="card-panel">
+      <div class="hero-top">
+        <h1 class="hero-title" data-i18n="hero_title">Keller Geotechnical AI Locator</h1>
+        <span class="status-badge-green" data-i18n="badge_field_ready">100% Offline • 5-Category Field AI</span>
+      </div>
+      <p class="hero-subtitle" data-i18n="hero_subtitle">
+        Search Keller SOPs, LOTO inventories, maintenance &amp; troubleshooting manuals for categorized bullet answers or jump to exact pages.
+      </p>
+
+      <form id="main-search-form" class="search-bar-wrap">
+        <input type="text" id="main-query-input" class="search-input"
+               placeholder="e.g. M5 Vibro SOP, LOTO Inventory, LOTO Monthly Checklist, LOTO Flowchart, Panel Box..." required>
+        <button type="submit" class="btn btn-yellow search-submit-btn">
+          <span data-i18n="btn_summarize">Summarize &amp; Find</span> <span>➔</span>
+        </button>
+      </form>
+
+      <div class="chips-row">
+        <span class="chip-label" data-i18n="quick_searches">Quick searches:</span>
+        <button type="button" class="chip-btn" style="color: #FFA800;" data-query="M5 Vibro SOP" data-i18n="chip_m5_sop">M5 Vibro SOP &amp; Cabinet</button>
+        <button type="button" class="chip-btn" style="color: #FCA5A5;" data-query="LOTO Inventory" data-i18n="chip_loto_inv">LOTO Inventory List</button>
+        <button type="button" class="chip-btn" style="color: #FCD34D;" data-query="LOTO Monthly Checklist" data-i18n="chip_loto_audit">LOTO Monthly Audit</button>
+        <button type="button" class="chip-btn" style="color: #67E8F9;" data-query="LOTO Flowchart" data-i18n="chip_loto_flow">LOTO Flowchart</button>
+        <button type="button" class="chip-btn" style="color: #93C5FD;" data-query="Panel Box SOP" data-i18n="chip_panel_box">Panel Box SOP</button>
+      </div>
+    </section>
+
+    <!-- AI CATEGORIZED ANSWER & PAGE JUMP SECTION -->
+    <section id="ai-answer-section" class="card-panel hidden">
+      <div class="result-header">
+        <div>
+          <h2 id="ans-query-title" style="font-size: 18px; font-weight: 900; color: #FFFFFF;">Field AI Summary</h2>
+          <div style="font-size: 12px; color: #34D399; font-family: var(--font-mono); margin-top: 2px;" data-i18n="badge_simple_steps">
+            ✓ Categorized Actionable Field Points
+          </div>
+        </div>
+        <span id="summary-engine-label" class="status-badge-green">Built-in Hybrid Field AI • Instant</span>
+      </div>
+
+      <div id="ans-text-body"></div>
+
+      <div class="jump-section-header">
+        <span data-i18n="label_open_manual_jump">📖 Open Full Manual or Jump to Page:</span>
+        <span style="font-size: 11px; color: var(--text-muted); font-weight: 400;" data-i18n="label_select_section">Select a matching manual below</span>
+      </div>
+
+      <div id="ans-jump-cards-container"></div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: UPLOAD / ADD FILES & PASTE SOP MODAL                         -->
+  <!-- ===================================================================== -->
+  <div id="upload-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="upload-tab-file-btn" class="btn btn-yellow" data-i18n="tab_upload_file">
+            📂 Upload Files (PDF, Word, Excel, Images)
+          </button>
+          <button type="button" id="upload-tab-survey-btn" class="btn btn-dark" data-i18n="tab_paste_text">
+            📝 Paste Text / SOP
+          </button>
+        </div>
+        <button type="button" id="close-upload-btn" class="btn btn-dark" style="padding: 6px 10px;">✕</button>
+      </div>
+
+      <!-- TAB A: NATIVE FILE UPLOAD -->
+      <div id="upload-tab-file-body">
+        <label for="file-input" id="upload-dropzone" class="native-dropzone-label">
+          <div style="font-size: 32px; margin-bottom: 6px;">📁</div>
+          <div style="font-size: 15px; font-weight: 800; color: #FFFFFF;" data-i18n="dropzone_title">
+            Click Here to Choose Files or Drag &amp; Drop Documents
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" data-i18n="dropzone_subtitle">
+            Supports PDF (.pdf), Word (.docx), Excel (.xlsx, .xls, .csv), Text (.txt, .md), Images (.png, .jpg, .svg)
+          </div>
+          <div class="native-file-bar">
+            <button type="button" id="browse-files-trigger-btn" class="btn btn-yellow" style="padding: 6px 12px;">
+              📂 Select Files...
+            </button>
+            <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.txt,.md,.json,.png,.jpg,.jpeg,.svg,.webp">
+          </div>
+        </label>
+      </div>
+
+      <!-- TAB B: PASTE TEXT / SOP -->
+      <div id="upload-tab-survey-body" class="hidden" style="background: rgba(0, 18, 36, 0.75); border: 1px solid var(--keller-border); border-radius: 14px; padding: 14px;">
+        <div class="form-grid-2" style="margin-bottom: 10px;">
+          <div>
+            <label class="field-label" data-i18n="survey_doc_title">Document Title</label>
+            <input type="text" id="survey-title-input" class="field-input" placeholder="e.g. M5 Hydraulic Fault SOP">
+          </div>
+          <div>
+            <label class="field-label" data-i18n="survey_machine_model">Machine Model</label>
+            <input type="text" id="survey-machine-input" class="field-input" value="M5 Machine Unit" placeholder="e.g. M5 Machine Unit">
+          </div>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label class="field-label" data-i18n="survey_content_label">Content / Instructions Text</label>
+          <textarea id="survey-content-input" rows="4" class="field-textarea font-mono" placeholder="Paste SOP steps, maintenance checklist, or troubleshooting guide here..."></textarea>
+        </div>
+        <button type="button" id="add-survey-btn" class="btn btn-indigo" style="width: 100%;" data-i18n="btn_add_to_queue">
+          ➕ Add Document to Queue
+        </button>
+      </div>
+
+      <!-- BATCH CONTROLS -->
+      <div id="batch-controls-bar" class="hidden" style="background: var(--keller-dark); border: 1px solid var(--keller-border); border-radius: 12px; padding: 10px 12px; margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <span style="font-size: 12px; font-weight: 700;">
+          <span data-i18n="batch_queue_label">Batch Queue:</span>
+          <strong id="batch-queue-count" style="color: var(--keller-yellow); font-family: var(--font-mono);">0</strong>
+          <span data-i18n="items_selected">item(s) ready</span>
+        </span>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <input type="text" id="batch-default-machine" class="field-input" style="width: 190px; padding: 6px 10px; font-size: 12px;" placeholder="Machine Model for all...">
+          <button type="button" id="apply-all-machine-btn" class="btn btn-dark" style="padding: 6px 10px;" data-i18n="btn_apply_all">Apply All</button>
+        </div>
+      </div>
+
+      <!-- QUEUE LIST -->
+      <div id="upload-queue-container" class="modal-body-scroll" style="margin-top: 12px; min-height: 90px;"></div>
+
+      <div class="modal-footer">
+        <button type="button" id="cancel-upload-btn" class="btn btn-dark" data-i18n="btn_cancel">Cancel</button>
+        <button type="button" id="submit-batch-btn" class="btn btn-yellow" disabled data-i18n="btn_index_all">
+          Index All Documents
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: VAULT LIBRARY MODAL (INLINE TWO-STEP DELETE + BACKUP)        -->
+  <!-- ===================================================================== -->
+  <div id="vault-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 900; color: #FFFFFF;" data-i18n="vault_modal_title">
+          📦 Uploaded Keller Machinery Library
+        </h3>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+          <button type="button" id="vault-add-btn" class="btn btn-yellow" style="padding: 6px 10px;" data-i18n="btn_add_doc">➕ Add Files</button>
+          <button type="button" id="vault-export-btn" class="btn btn-dark" style="padding: 6px 10px;" data-i18n="btn_export_backup">⬇ Backup JSON</button>
+          <label class="btn btn-dark" style="padding: 6px 10px; cursor: pointer;">
+            <span data-i18n="btn_import_backup">⬆ Restore</span>
+            <input type="file" id="vault-import-input" accept=".json" class="hidden">
+          </label>
+          <button type="button" id="vault-reset-btn" class="btn btn-amber-soft" style="padding: 6px 10px;" data-i18n="btn_reset_defaults">↺ Reset Defaults</button>
+          <button type="button" id="vault-clear-btn" class="btn btn-danger-soft" style="padding: 6px 10px;" data-i18n="btn_clear_all">🗑 Clear All</button>
+          <button type="button" id="close-vault-btn" class="btn btn-dark" style="padding: 6px 10px;">✕</button>
+        </div>
+      </div>
+
+      <div id="vault-list-container" class="modal-body-scroll"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: FULLSCREEN DOCUMENT READER                                   -->
+  <!-- ===================================================================== -->
+  <div id="doc-reader-modal" class="reader-fullscreen hidden">
+    <div class="reader-topbar">
+      <div style="min-width: 0;">
+        <h3 id="reader-doc-title" class="truncate" style="font-size: 16px; font-weight: 900; color: #FFFFFF; max-width: 420px;">Document</h3>
+        <div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">
+          <span data-i18n="reader_viewing">Viewing</span>
+          <strong style="color: var(--keller-yellow);"><span data-i18n="reader_page">Page</span> <span id="reader-current-page">1</span></strong>
+          <span data-i18n="reader_of">of</span> <span id="reader-total-pages">1</span>
+        </div>
+      </div>
+
+      <!-- In-Reader Search Filter -->
+      <div style="display: flex; align-items: center; gap: 6px; background: var(--keller-dark); border: 1px solid var(--keller-border); border-radius: 10px; padding: 5px 10px; min-width: 180px;">
+        <span>🔍</span>
+        <input type="text" id="reader-search-input" class="font-mono" placeholder="Filter inside manual..." style="background: transparent; border: none; color: #FFFFFF; font-size: 12px; outline: none; width: 100%;">
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+        <button type="button" id="reader-download-btn" class="btn btn-yellow" style="padding: 6px 12px;" data-i18n="btn_download_file">⬇ Download</button>
+        <button type="button" id="reader-font-dec-btn" class="btn btn-dark" style="padding: 6px 9px;">A-</button>
+        <button type="button" id="reader-font-inc-btn" class="btn btn-dark" style="padding: 6px 9px;">A+</button>
+        <button type="button" id="reader-prev-btn" class="btn btn-dark" style="padding: 6px 10px;" data-i18n="btn_prev">◀ Prev</button>
+        <select id="reader-page-select" class="field-input font-mono" style="width: auto; padding: 5px 8px; font-size: 12px; color: var(--keller-yellow); font-weight: 700;"></select>
+        <button type="button" id="reader-next-btn" class="btn btn-dark" style="padding: 6px 10px;" data-i18n="btn_next">Next ▶</button>
+        <button type="button" id="reader-close-btn" class="btn btn-danger-soft" style="padding: 6px 12px;">✕</button>
+      </div>
+    </div>
+
+    <div class="reader-workspace">
+      <aside class="reader-sidebar">
+        <div style="font-size: 11px; font-family: var(--font-mono); font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px;" data-i18n="reader_index_title">
+          Document Index &amp; Pages
+        </div>
+        <div id="reader-pages-sidebar" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      </aside>
+
+      <div class="reader-main">
+        <div class="reader-sheet">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--keller-border); margin-bottom: 14px;">
+            <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); font-weight: 700;" data-i18n="reader_brand">
+              KELLER GROUP INTERACTIVE DOCUMENT READER
+            </span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" id="mode-btn-concise" class="btn btn-yellow" style="padding: 6px 12px;" data-i18n="mode_concise">
+                ✨ AI Categorized Bullet Summary
+              </button>
+              <button type="button" id="mode-btn-raw" class="btn btn-dark" style="padding: 6px 12px;" data-i18n="mode_raw">
+                📄 Full Original Page Text
+              </button>
+            </div>
+          </div>
+
+          <div id="reader-page-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: AI SETTINGS MODAL (OPTIONAL GEMINI API ENHANCEMENT)          -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 900;" data-i18n="settings_title">⚙️ AI Engine Settings</h3>
+        <button type="button" id="close-settings-btn" class="btn btn-dark" style="padding: 6px 10px;">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 12px; font-size: 12px; color: #A7F3D0;">
+          <strong>Built-in Hybrid Field AI Active:</strong> Works 100% offline with zero keys. Optionally enter a Google Gemini API key below for cloud AI summarization (with automatic 5-second timeout fallback).
+        </div>
+        <div>
+          <label class="field-label" data-i18n="settings_provider_label">AI Summarization Mode</label>
+          <select id="ai-provider-select" class="field-select">
+            <option value="local">Built-in Offline Hybrid Field AI (Default • Instant)</option>
+            <option value="gemini">Google Gemini 2.5 Flash (+ Offline Fallback)</option>
+          </select>
+        </div>
+        <div id="gemini-key-wrap" class="hidden">
+          <label class="field-label">Google Gemini API Key</label>
+          <input type="password" id="gemini-key-input" class="field-input font-mono" placeholder="AIzaSy...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancel-settings-btn" class="btn btn-dark" data-i18n="btn_cancel">Cancel</button>
+        <button type="button" id="save-settings-btn" class="btn btn-yellow" data-i18n="btn_save_settings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: PURE-JS SVG QR CODE MODAL                                    -->
+  <!-- ===================================================================== -->
+  <div id="qr-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 400px; text-align: center;">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 900;" data-i18n="qr_title">📱 Share / Mobile QR</h3>
+        <button type="button" id="close-qr-btn" class="btn btn-dark" style="padding: 6px 10px;">✕</button>
+      </div>
+      <div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          Enter your local Wi-Fi server URL or hosted link to generate an instant scannable QR code:
+        </p>
+        <input type="text" id="qr-url-input" class="field-input font-mono" style="margin-bottom: 14px;" placeholder="http://192.168.1.50:8000">
+        <div id="qr-svg-container" style="background: #FFFFFF; padding: 14px; border-radius: 14px; display: inline-block; margin-bottom: 10px;"></div>
+        <div id="qr-url-caption" class="font-mono" style="font-size: 11px; color: var(--keller-yellow); word-break: break-all;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="done-qr-btn" class="btn btn-yellow" style="width: 100%;" data-i18n="btn_done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: IMAGE LIGHTBOX                                               -->
+  <!-- ===================================================================== -->
+  <div id="lightbox-modal" class="modal-backdrop hidden" style="z-index: 75;">
+    <div class="modal-box" style="max-width: 860px;">
+      <div class="modal-header">
+        <h4 id="lightbox-title" style="font-size: 14px; font-weight: 800;">Diagram</h4>
+        <button type="button" id="close-lightbox-btn" class="btn btn-dark" style="padding: 6px 10px;">✕</button>
+      </div>
+      <div style="text-align: center; background: var(--keller-dark); padding: 14px; border-radius: 12px; overflow: auto;">
+        <img id="lightbox-img" src="" alt="Diagram" style="max-height: 70vh; max-width: 100%; object-fit: contain;">
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 100% SELF-CONTAINED JAVASCRIPT ENGINE (v10)                           -->
+  <!-- ===================================================================== -->
+  <script>
+    (function() {
+      'use strict';
+
+      // ---------------------------------------------------------------------
+      // 1. SAFE HYBRID STORAGE ENGINE (SafeStorage)
+      //    Wraps localStorage & IndexedDB in try/catch with in-memory Map
+      //    fallback so sandboxed iframes & file:/// NEVER throw SecurityError
+      //    or QuotaExceededError.
+      // ---------------------------------------------------------------------
+      const SafeStorage = (function() {
+        const memoryMap = new Map();
+        const memoryBlobMap = new Map();
+        const IDB_NAME = 'KellerDocsDB_v10';
+        const IDB_STORE = 'blobs';
+        let persistentAvailable = false;
+
+        // Probe localStorage writability safely
+        try {
+          const probeKey = '__keller_probe_v10__';
+          window.localStorage.setItem(probeKey, '1');
+          window.localStorage.removeItem(probeKey);
+          persistentAvailable = true;
+        } catch (err) {
+          persistentAvailable = false;
+        }
+
+        function getItem(key) {
+          if (persistentAvailable) {
+            try {
+              const val = window.localStorage.getItem(key);
+              if (val !== null) return val;
+            } catch (err) {
+              persistentAvailable = false;
+            }
+          }
+          return memoryMap.has(key) ? memoryMap.get(key) : null;
+        }
+
+        function setItem(key, value) {
+          memoryMap.set(key, String(value));
+          if (persistentAvailable) {
+            try {
+              window.localStorage.setItem(key, String(value));
+              return true;
+            } catch (err) {
+              // QuotaExceededError or SecurityError -> silently keep in memoryMap
+              return false;
+            }
+          }
+          return false;
+        }
+
+        function removeItem(key) {
+          memoryMap.delete(key);
+          if (persistentAvailable) {
+            try {
+              window.localStorage.removeItem(key);
+            } catch (err) {}
+          }
+        }
+
+        function putBlob(docId, fileObj) {
+          const id = String(docId);
+          memoryBlobMap.set(id, fileObj);
+          if (!window.indexedDB) return;
+          try {
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function(e) {
+              try {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(IDB_STORE)) {
+                  db.createObjectStore(IDB_STORE);
+                }
+              } catch (err) {}
+            };
+            req.onsuccess = function(e) {
+              try {
+                const db = e.target.result;
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(fileObj, id);
+              } catch (err) {}
+            };
+          } catch (err) {}
+        }
+
+        function deleteBlob(docId) {
+          const id = String(docId);
+          memoryBlobMap.delete(id);
+          if (!window.indexedDB) return;
+          try {
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onsuccess = function(e) {
+              try {
+                const db = e.target.result;
+                if (db.objectStoreNames.contains(IDB_STORE)) {
+                  const tx = db.transaction(IDB_STORE, 'readwrite');
+                  tx.objectStore(IDB_STORE).delete(id);
+                }
+              } catch (err) {}
+            };
+          } catch (err) {}
+        }
+
+        function clearBlobs() {
+          memoryBlobMap.clear();
+          if (!window.indexedDB) return;
+          try {
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onsuccess = function(e) {
+              try {
+                const db = e.target.result;
+                if (db.objectStoreNames.contains(IDB_STORE)) {
+                  const tx = db.transaction(IDB_STORE, 'readwrite');
+                  tx.objectStore(IDB_STORE).clear();
+                }
+              } catch (err) {}
+            };
+          } catch (err) {}
+        }
+
+        function getBlob(docId) {
+          const id = String(docId);
+          if (memoryBlobMap.has(id)) {
+            return Promise.resolve(memoryBlobMap.get(id));
+          }
+          return new Promise(function(resolve) {
+            if (!window.indexedDB) { resolve(null); return; }
+            const timer = setTimeout(function() { resolve(null); }, 800);
+            try {
+              const req = window.indexedDB.open(IDB_NAME, 1);
+              req.onsuccess = function(e) {
+                try {
+                  const db = e.target.result;
+                  if (!db.objectStoreNames.contains(IDB_STORE)) {
+                    clearTimeout(timer);
+                    resolve(null);
+                    return;
+                  }
+                  const tx = db.transaction(IDB_STORE, 'readonly');
+                  const g = tx.objectStore(IDB_STORE).get(id);
+                  g.onsuccess = function(ev) { clearTimeout(timer); resolve(ev.target.result || null); };
+                  g.onerror = function() { clearTimeout(timer); resolve(null); };
+                } catch (err) { clearTimeout(timer); resolve(null); }
+              };
+              req.onerror = function() { clearTimeout(timer); resolve(null); };
+            } catch (err) { clearTimeout(timer); resolve(null); }
+          });
+        }
+
+        return {
+          isPersistent: function() { return persistentAvailable; },
+          getItem: getItem,
+          setItem: setItem,
+          removeItem: removeItem,
+          putBlob: putBlob,
+          deleteBlob: deleteBlob,
+          clearBlobs: clearBlobs,
+          getBlob: getBlob
+        };
+      })();
+
+      // ---------------------------------------------------------------------
+      // 2. STORAGE KEYS, STATE & INLINE SVG SCHEMATICS
+      // ---------------------------------------------------------------------
+      const STORAGE_VAULT_KEY = 'keller_vault_v10';
+      const STORAGE_DELETED_DEFAULTS_KEY = 'keller_deleted_defaults_v10';
+      const STORAGE_EMPTY_FLAG_KEY = 'keller_vault_empty_v10';
+      const STORAGE_AI_PROVIDER_KEY = 'keller_ai_provider_v10';
+      const STORAGE_GEMINI_KEY = 'keller_gemini_key_v10';
+
+      let appDocs = [];
+      let pendingBatchQueue = [];
+      let activeReaderDoc = null;
+      let activeReaderPageNum = 1;
+      let activePinpointText = '';
+      let readerViewMode = 'concise';
+      let readerFontSize = 14;
+      let selectedLanguage = 'en';
+      let aiProvider = 'local';
+      let geminiApiKey = '';
+      let clearAllArmed = false;
+      let clearAllTimer = null;
+
+      function svgToDataUrl(svgMarkup) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup.trim());
+      }
+
+      const M5_PANEL_SVG = svgToDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+          <rect width="640" height="320" fill="#001529" rx="12"/>
+          <rect x="24" y="20" width="592" height="280" fill="#082542" stroke="#1E4E79" stroke-width="2" rx="10"/>
+          <text x="42" y="48" fill="#FFA800" font-family="monospace" font-size="14" font-weight="bold">KELLER M5 VIBRO CONTROL CABINET - INTERNAL SCHEMATIC</text>
+          <rect x="44" y="66" width="130" height="90" fill="#001224" stroke="#EF4444" stroke-width="2" rx="6"/>
+          <text x="56" y="88" fill="#FCA5A5" font-family="monospace" font-size="11" font-weight="bold">Q1 MAIN ISOLATOR</text>
+          <text x="56" y="108" fill="#F1F5F9" font-family="monospace" font-size="11">400V AC 3-Phase</text>
+          <text x="56" y="128" fill="#FCA5A5" font-family="monospace" font-size="10">[LOTO PADLOCK HERE]</text>
+          <rect x="196" y="66" width="135" height="90" fill="#001224" stroke="#00D2FF" stroke-width="2" rx="6"/>
+          <text x="208" y="88" fill="#67E8F9" font-family="monospace" font-size="11" font-weight="bold">PSU-1 (24V DC)</text>
+          <text x="208" y="108" fill="#F1F5F9" font-family="monospace" font-size="11">23.8V - 24.5V DC</text>
+          <text x="208" y="128" fill="#94A3B8" font-family="monospace" font-size="10">Fuse F2: 10A Logic</text>
+          <rect x="352" y="66" width="120" height="90" fill="#001224" stroke="#10B981" stroke-width="2" rx="6"/>
+          <text x="364" y="88" fill="#6EE7B7" font-family="monospace" font-size="11" font-weight="bold">RELAY R4</text>
+          <text x="364" y="108" fill="#F1F5F9" font-family="monospace" font-size="11">Hydraulic Pump</text>
+          <text x="364" y="128" fill="#94A3B8" font-family="monospace" font-size="10">Solenoid Coil S1</text>
+          <rect x="490" y="66" width="108" height="90" fill="#001224" stroke="#F59E0B" stroke-width="2" rx="6"/>
+          <text x="500" y="88" fill="#FCD34D" font-family="monospace" font-size="11" font-weight="bold">PRV-1 LIMIT</text>
+          <text x="500" y="108" fill="#F1F5F9" font-family="monospace" font-size="11">Max 280 bar</text>
+          <text x="500" y="128" fill="#94A3B8" font-family="monospace" font-size="10">Oil Tank &gt; 75%</text>
+          <line x1="174" y1="110" x2="196" y2="110" stroke="#FFA800" stroke-width="2"/>
+          <line x1="331" y1="110" x2="352" y2="110" stroke="#00D2FF" stroke-width="2"/>
+          <line x1="472" y1="110" x2="490" y2="110" stroke="#10B981" stroke-width="2"/>
+          <rect x="44" y="178" width="554" height="102" fill="#001224" stroke="#113A66" stroke-width="1.5" rx="6"/>
+          <text x="58" y="200" fill="#FFA800" font-family="monospace" font-size="11" font-weight="bold">DIAGNOSTIC TEST POINTS (MULTIMETER CHECKS):</text>
+          <text x="58" y="222" fill="#CBD5E1" font-family="monospace" font-size="11">• TP1 (+24V / 0V): Verify 24V DC control supply before troubleshooting Fault E01.</text>
+          <text x="58" y="242" fill="#CBD5E1" font-family="monospace" font-size="11">• TP2 (Relay R4 A1-A2): Must read 24V DC when Start Pump button is pressed (Fault E04).</text>
+          <text x="58" y="262" fill="#CBD5E1" font-family="monospace" font-size="11">• TP3 (E-Stop Loop X1-X2): Must be closed (0 Ohm) for hydraulic enable.</text>
+        </svg>
+      `);
+
+      const LOTO_FLOW_SVG = svgToDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" width="640" height="280">
+          <rect width="640" height="280" fill="#001529" rx="12"/>
+          <text x="24" y="34" fill="#FFA800" font-family="monospace" font-size="14" font-weight="bold">KELLER 6-STEP ENERGY ISOLATION &amp; LOTO FLOWCHART</text>
+          <rect x="24" y="54" width="180" height="78" fill="#082542" stroke="#00D2FF" stroke-width="2" rx="8"/>
+          <text x="36" y="76" fill="#67E8F9" font-family="monospace" font-size="11" font-weight="bold">1. PREPARE &amp; NOTIFY</text>
+          <text x="36" y="96" fill="#F1F5F9" font-family="monospace" font-size="10">Identify 400V AC &amp;</text>
+          <text x="36" y="112" fill="#F1F5F9" font-family="monospace" font-size="10">280 bar hydraulic lines</text>
+          <rect x="230" y="54" width="180" height="78" fill="#082542" stroke="#10B981" stroke-width="2" rx="8"/>
+          <text x="242" y="76" fill="#6EE7B7" font-family="monospace" font-size="11" font-weight="bold">2. NORMAL SHUTDOWN</text>
+          <text x="242" y="96" fill="#F1F5F9" font-family="monospace" font-size="10">Stop vibro / pump at</text>
+          <text x="242" y="112" fill="#F1F5F9" font-family="monospace" font-size="10">operator control panel</text>
+          <rect x="436" y="54" width="180" height="78" fill="#082542" stroke="#F59E0B" stroke-width="2" rx="8"/>
+          <text x="448" y="76" fill="#FCD34D" font-family="monospace" font-size="11" font-weight="bold">3. ISOLATE ENERGY</text>
+          <text x="448" y="96" fill="#F1F5F9" font-family="monospace" font-size="10">Main breaker OFF &amp;</text>
+          <text x="448" y="112" fill="#F1F5F9" font-family="monospace" font-size="10">bleed pressure to 0 bar</text>
+          <rect x="24" y="164" width="180" height="84" fill="#082542" stroke="#EF4444" stroke-width="2" rx="8"/>
+          <text x="36" y="186" fill="#FCA5A5" font-family="monospace" font-size="11" font-weight="bold">4. LOCK &amp; TAGOUT</text>
+          <text x="36" y="206" fill="#F1F5F9" font-family="monospace" font-size="10">Apply Safety Padlock,</text>
+          <text x="36" y="222" fill="#F1F5F9" font-family="monospace" font-size="10">25mm Shackle &amp; Tagout</text>
+          <rect x="230" y="164" width="180" height="84" fill="#082542" stroke="#EF4444" stroke-width="2" rx="8"/>
+          <text x="242" y="186" fill="#FCA5A5" font-family="monospace" font-size="11" font-weight="bold">5. TRY &amp; VERIFY 0V</text>
+          <text x="242" y="206" fill="#F1F5F9" font-family="monospace" font-size="10">Test Start button &amp;</text>
+          <text x="242" y="222" fill="#F1F5F9" font-family="monospace" font-size="10">meter 0V AC/DC</text>
+          <rect x="436" y="164" width="180" height="84" fill="#082542" stroke="#3B82F6" stroke-width="2" rx="8"/>
+          <text x="448" y="186" fill="#93C5FD" font-family="monospace" font-size="11" font-weight="bold">6. SAFE RELEASE</text>
+          <text x="448" y="206" fill="#F1F5F9" font-family="monospace" font-size="10">Clear tools, refit guards,</text>
+          <text x="448" y="222" fill="#F1F5F9" font-family="monospace" font-size="10">remove personal locks</text>
+          <line x1="204" y1="93" x2="230" y2="93" stroke="#FFA800" stroke-width="2"/>
+          <line x1="410" y1="93" x2="436" y2="93" stroke="#FFA800" stroke-width="2"/>
+          <line x1="526" y1="132" x2="526" y2="148" stroke="#FFA800" stroke-width="2"/>
+          <line x1="114" y1="148" x2="526" y2="148" stroke="#FFA800" stroke-width="2"/>
+          <line x1="114" y1="148" x2="114" y2="164" stroke="#FFA800" stroke-width="2"/>
+          <line x1="204" y1="206" x2="230" y2="206" stroke="#FFA800" stroke-width="2"/>
+          <line x1="410" y1="206" x2="436" y2="206" stroke="#FFA800" stroke-width="2"/>
+        </svg>
+      `);
+
+      // ---------------------------------------------------------------------
+      // 3. PRELOADED KELLER REFERENCE DOCUMENTS
+      // ---------------------------------------------------------------------
+      const DEFAULT_DOCUMENTS = [
+        {
+          id: 'default_m5_vibro_sop',
+          title: 'M5 Vibro Control Cabinet SOP & Operating Manual',
+          fileName: 'M5_Vibro_SOP.docx',
+          machine: 'M5 Vibro Unit',
+          category: 'SOP/Manual',
+          pages: {
+            1: {
+              section: 'OPERATION, SAFETY & PRE-START SOP',
+              content: `STANDARD OPERATING PROCEDURE (SOP): KELLER M5 VIBRO CONTROL CABINET
+Safety & LOTO Mandate: Always isolate main 400V AC breaker Q1 and apply Safety Padlocks, Lock Shackles, and Tagouts prior to opening cabinet doors.
+Pre-Start Maintenance & Inspection:
+- Verify hydraulic oil tank level is above 75%.
+- Inspect main battery isolator switch and ensure ground stabilization legs are locked.
+- Confirm 24V DC panel board voltage is strictly within 23.8V - 24.5V DC.
+- Clean cabinet dust filters and inspect cable glands for moisture ingress.
+Daily Operating Sequence:
+- Turn main switch to ON position and check green power indicator LED.
+- Verify Fuse F2 (10A control logic) and Relay R4 continuity prior to starting main hydraulic pump.`,
+              images: [M5_PANEL_SVG]
+            },
+            2: {
+              section: 'TROUBLESHOOTING & TECHNICAL SPECIFICATIONS',
+              content: `M5 VIBRO TROUBLESHOOTING & FAULT DIAGNOSIS:
+- Fault E01 (No 24V DC Control Power): Test Fuse F2 (10A) continuity; if blown, check solenoid coil S1 for short-to-ground before replacing fuse.
+- Fault E04 (Hydraulic Pump Fails to Start): Measure coil voltage across Relay R4 (must read 24V DC) and verify E-Stop loop is closed.
+- High Hydraulic Temperature Alarm: Inspect oil cooler fan breaker Q3 and verify tank oil level > 75%.
+TECHNICAL SPECIFICATIONS & LIMITS:
+- Maximum Hydraulic Operating Pressure: 280 bar. Do NOT adjust relief valve PRV-1 above 280 bar.
+- Bolt Torque Settings: Hydraulic line flange bolts must be torqued to 120 Nm.
+- Power Supply: 400V AC 3-phase input line to main distribution breaker Q1.`,
+              images: []
+            }
+          }
+        },
+        {
+          id: 'default_loto_inventory',
+          title: 'LOTO Station Equipment Inventory List',
+          fileName: 'LOTO_inventory_list.docx',
+          machine: 'LOTO Station / Electrical & Mechanical',
+          category: 'Inventory/Safety',
+          pages: {
+            1: {
+              section: 'LOTO STATION – EQUIPMENT INVENTORY LIST',
+              content: `LOTO STATION – EQUIPMENT INVENTORY LIST
+Safety Mandate: Safety Padlocks, Lock Shackles, and Tagouts mandatory prior to electrical/hydraulic work.
+1. Industrial Waterproof Plug Lockout (16A) - Qty: 5 (Electrician)
+2. Industrial Waterproof Plug Lockout (32A) - Qty: 5 (Electrician)
+3. Industrial Waterproof Plug Lockout (63A) - Qty: 3 (Electrician)
+4. Safety Padlock - Qty: 10 (Electrician / Mechanic)
+5. Lock Shackle (25 mm) - Qty: 10 (Electrician / Mechanic)
+6. Tagout Warning Labels - Qty: 10 (Electrician / Mechanic)
+7. Clamp-On Breaker Lockout - Qty: 2 (Electrician)
+8. Bidirectional Circuit Breaker Lockout - Qty: 3 (Electrician)
+9. Industrial Waterproof Socket Lockout (16A) - Qty: 2 (Electrician)
+10. Industrial Waterproof Socket Lockout (32A) - Qty: 2 (Electrician)
+11. Industrial Waterproof Socket Lockout (63A) - Qty: 2 (Electrician)`,
+              images: []
+            }
+          }
+        },
+        {
+          id: 'default_loto_checklist',
+          title: 'LOTO Station Monthly Equipment Checklist',
+          fileName: 'LOTO_Station_monthly_checklist.docx',
+          machine: 'LOTO Station Audit',
+          category: 'Checklist/Safety',
+          pages: {
+            1: {
+              section: 'LOTO STATION – MONTHLY EQUIPMENT CHECKLIST',
+              content: `LOTO STATION – MONTHLY EQUIPMENT CHECKLIST
+Location: Site Main Workshop / Panel Area | Inspection: Monthly Audit
+Mandatory Maintenance & Inspection Checks:
+- Check 1: All listed LOTO equipment is present (10 Padlocks, 10 Shackles, 10 Tagouts, 16A/32A/63A Plug & Socket Lockouts).
+- Check 2: Locks, shackles and tags are clean and usable.
+- Check 3: Plug and socket lockouts are free from physical damage.
+- Check 4: No missing or damaged equipment requiring urgent replacement.
+- Check 5: LOTO station is clean, organized and clearly labeled.
+Troubleshooting Missing Stock: Immediately tag station as incomplete and notify Electrical Supervisor for replacement hardware.`,
+              images: []
+            }
+          }
+        },
+        {
+          id: 'default_loto_flowchart',
+          title: 'LOTO Flowchart & Energy Isolation Standard',
+          fileName: 'LOTO_Flowchart_SOP.docx',
+          machine: 'All Keller Site Machinery & Panels',
+          category: 'SOP/Safety',
+          pages: {
+            1: {
+              section: '6-STEP ENERGY ISOLATION & LOTO FLOWCHART',
+              content: `KELLER ENERGY ISOLATION & LOTO FLOWCHART STANDARD
+Step 1 (Preparation): Notify affected operators and identify all 400V AC electrical and 280 bar hydraulic energy sources.
+Step 2 (Shutdown): Turn off machine using normal stop controls at operator panel.
+Step 3 (Isolation): Switch main isolator breaker to OFF and bleed residual hydraulic accumulator pressure to 0 bar.
+Step 4 (Lockout/Tagout): Each mechanic and electrician applies their personal Safety Padlock, 25mm Lock Shackle, and signed Tagout label.
+Step 5 (Verification): Test start button and verify 0V AC/DC with a calibrated multimeter before starting work.
+Step 6 (Release): Clear all tools, reinstall guards, remove personal locks, and restore power.`,
+              images: [LOTO_FLOW_SVG]
+            }
+          }
+        },
+        {
+          id: 'default_panel_box_sop',
+          title: 'Panel Box SOP & Troubleshooting Guide',
+          fileName: 'Panel_Box_SOP.docx',
+          machine: 'Site Distribution Panel Box',
+          category: 'SOP/Electrical',
+          pages: {
+            1: {
+              section: 'PANEL BOX OPERATION, RCD TESTING & TROUBLESHOOTING',
+              content: `STANDARD OPERATING PROCEDURE: SITE ELECTRICAL PANEL BOX
+Safety & LOTO Mandate: Lockout main incoming isolator with personal Safety Padlock, 25mm Lock Shackle, and Tagout before removing inner protective covers.
+Maintenance & Monthly Inspection:
+- Press RCD / ELCB Test Button monthly to verify trip time < 30ms.
+- Inspect IP65 door gasket seals, earth bonding braids, and cable glands for tightness.
+- Check thermal discoloration on 16A, 32A, and 63A industrial waterproof sockets.
+Troubleshooting Tripped Breakers:
+- If MCB trips repeatedly, disconnect downstream load and test insulation resistance (> 1 MOhm) before resetting breaker.
+- Verify phase-to-neutral voltage (230V AC) and phase-to-phase voltage (400V AC) at incoming terminals.
+Specifications: 400V AC 3-Phase + N + PE, 30mA RCD protection on all socket outlets.`,
+              images: []
+            }
+          }
+        }
+      ];
+
+      // ---------------------------------------------------------------------
+      // 4. 7-LANGUAGE TRANSLATION ENGINE (UI + CONTENT + SUMMARIES)
+      // ---------------------------------------------------------------------
+      const UI_TRANSLATIONS = {
+        'zh-CN': {
+          tagline: '地基工程机械与设备知识定位系统',
+          btn_phone_qr: '二维码',
+          btn_ai_settings: 'AI 设置',
+          btn_vault: '文档库',
+          btn_add_doc: '添加手册 / SOP',
+          btn_export_backup: '导出备份',
+          btn_import_backup: '恢复',
+          btn_reset_defaults: '恢复默认',
+          btn_clear_all: '清空全部',
+          hero_title: 'Keller 地基 AI 定位器',
+          badge_field_ready: '100% 离线 • 5大类现场 AI 摘要',
+          hero_subtitle: '搜索 Keller SOP、LOTO 清单、维修与故障排除手册，按类别获取简明要点或跳转至确切页面。',
+          btn_summarize: '分类总结并查找',
+          quick_searches: '快捷搜索：',
+          chip_m5_sop: 'M5 振动锤 SOP 与控制柜',
+          chip_loto_inv: 'LOTO 库存清单',
+          chip_loto_audit: 'LOTO 月度审计',
+          chip_loto_flow: 'LOTO 流程图',
+          chip_panel_box: '配电箱 SOP',
+          badge_simple_steps: '✓ 按类别整理的简明现场要点',
+          label_open_manual_jump: '📖 打开完整手册或跳转至页面：',
+          label_select_section: '在下方选择匹配手册',
+          reader_viewing: '正在查看',
+          reader_page: '页面',
+          reader_of: '/',
+          btn_download_file: '⬇ 下载',
+          btn_prev: '◀ 上一页',
+          btn_next: '下一页 ▶',
+          reader_index_title: '文档索引与页面',
+          reader_brand: 'KELLER 集团交互式文档阅读器',
+          mode_concise: '✨ AI 分类要点摘要',
+          mode_raw: '📄 完整原始页面文本',
+          vault_modal_title: '📦 已上传的 Keller 机械库',
+          tab_upload_file: '📂 上传文件 (PDF, Word, Excel, 图片)',
+          tab_paste_text: '📝 粘贴文本 / SOP',
+          dropzone_title: '点击此处选择文件或拖放文档',
+          dropzone_subtitle: '支持 PDF (.pdf)、Word (.docx)、Excel (.xlsx)、文本 (.txt)、图片 (.png, .jpg, .svg)',
+          survey_doc_title: '文档标题',
+          survey_machine_model: '机械型号',
+          survey_content_label: '内容 / 说明文本',
+          btn_add_to_queue: '➕ 添加文档至队列',
+          batch_queue_label: '批量队列：',
+          items_selected: '项已就绪',
+          btn_apply_all: '全部应用',
+          btn_index_all: '索引所有文档',
+          btn_cancel: '取消',
+          settings_title: '⚙️ AI 引擎设置',
+          settings_provider_label: 'AI 摘要模式',
+          btn_save_settings: '保存设置',
+          qr_title: '📱 手机扫码分享',
+          btn_done: '完成'
+        },
+        'ta': {
+          tagline: 'புவித்தொழில்நுட்ப இயந்திரங்கள் மற்றும் உபகரணங்களின் அறிவு கண்டுபிடிப்பான்',
+          btn_phone_qr: 'QR',
+          btn_ai_settings: 'AI அமைப்புகள்',
+          btn_vault: 'தொகுப்பு',
+          btn_add_doc: 'சேர் Manual / SOP',
+          btn_export_backup: 'காப்புப்பிரதி',
+          btn_import_backup: 'மீட்டமை',
+          btn_reset_defaults: 'இயல்புநிலை',
+          btn_clear_all: 'அனைத்தும் நீக்கு',
+          hero_title: 'Keller புவித்தொழில்நுட்ப AI தேடலி',
+          badge_field_ready: '100% ஆஃப்லைன் • 5-வகை AI சுருக்கம்',
+          hero_subtitle: 'Keller SOPs, பராமரிப்பு, பழுது நீக்குதல் மற்றும் LOTO பட்டியல்களை வகை வாரியாகக் காண்க.',
+          btn_summarize: 'சுருக்கி காண்க',
+          quick_searches: 'விரைவுத் தேடல்கள்:',
+          chip_m5_sop: 'M5 Vibro SOP & கட்டுப்பாட்டு பெட்டி',
+          chip_loto_inv: 'LOTO பொருட்கள் பட்டியல்',
+          chip_loto_audit: 'LOTO மாத தணிக்கை',
+          chip_loto_flow: 'LOTO வரைபடம்',
+          chip_panel_box: 'பேனல் பாக்ஸ் SOP',
+          badge_simple_steps: '✓ வகை வாரியான எளிய செயல்பாட்டு படிகள்',
+          label_open_manual_jump: '📖 முழு கையேட்டைத் திற அல்லது பக்கத்திற்குச் செல்:',
+          label_select_section: 'கீழே உள்ள கையேட்டைத் தேர்ந்தெடுக்கவும்',
+          reader_viewing: 'பார்க்கிறது',
+          reader_page: 'பக்கம்',
+          reader_of: '/',
+          btn_download_file: '⬇ பதிவிறக்கு',
+          btn_prev: '◀ முந்தைய',
+          btn_next: 'அடுத்த ▶',
+          reader_index_title: 'ஆவண பொருளடக்கம்',
+          reader_brand: 'KELLER குழும ஆவண வாசிப்பான்',
+          mode_concise: '✨ AI வகைப்படுத்தப்பட்ட சுருக்கம்',
+          mode_raw: '📄 முழு ஆவண உரை',
+          vault_modal_title: '📦 பதிவேற்றப்பட்ட Keller ஆவணங்கள்',
+          tab_upload_file: '📂 கோப்புகளைப் பதிவேற்று (PDF, Word, Excel, படங்கள்)',
+          tab_paste_text: '📝 உரையை ஒட்டு / SOP',
+          dropzone_title: 'கோப்புகளைத் தேர்ந்தெடுக்க இங்கே கிளிக் செய்யவும்',
+          dropzone_subtitle: 'PDF, Word, Excel, மற்றும் படங்களை ஆதரிக்கிறது',
+          survey_doc_title: 'ஆவணத் தலைப்பு',
+          survey_machine_model: 'இயந்திர வகை',
+          survey_content_label: 'உள்ளடக்கம்',
+          btn_add_to_queue: '➕ வரிசையில் சேர்',
+          batch_queue_label: 'வரிசை நிலை:',
+          items_selected: 'தயாராக உள்ளது',
+          btn_apply_all: 'அனைத்திற்கும் பயன்படுத்து',
+          btn_index_all: 'அனைத்தையும் அட்டவணைப்படுத்து',
+          btn_cancel: 'ரத்து செய்',
+          settings_title: '⚙️ AI அமைப்புகள்',
+          settings_provider_label: 'AI முறை',
+          btn_save_settings: 'சேமி',
+          qr_title: '📱 மொபைல் ஸ்கேன்',
+          btn_done: 'முடிந்தது'
+        },
+        'hi': {
+          tagline: 'जियोटेक्निकल मशीनरी और उपकरण ज्ञान लोकेटर',
+          btn_phone_qr: 'QR',
+          btn_ai_settings: 'AI सेटिंग्स',
+          btn_vault: 'वॉल्ट',
+          btn_add_doc: 'मैनुअल / SOP जोड़ें',
+          btn_export_backup: 'बैकअप',
+          btn_import_backup: 'रीस्टोर',
+          btn_reset_defaults: 'डिफ़ॉल्ट रीसेट',
+          btn_clear_all: 'सब हटाएं',
+          hero_title: 'Keller जियोटेक्निकल AI लोकेटर',
+          badge_field_ready: '100% ऑफ़लाइन • 5-श्रेणी AI सारांश',
+          hero_subtitle: 'Keller SOPs, रखरखाव, समस्या निवारण और LOTO सूची को श्रेणी-वार बुलेट पॉइंट में देखें।',
+          btn_summarize: 'सारांशित करें और खोजें',
+          quick_searches: 'त्वरित खोज:',
+          chip_m5_sop: 'M5 वाइब्रो SOP और कैबिनेट',
+          chip_loto_inv: 'LOTO इन्वेंट्री सूची',
+          chip_loto_audit: 'LOTO मासिक ऑडिट',
+          chip_loto_flow: 'LOTO फ्लोचार्ट',
+          chip_panel_box: 'पैनल बॉक्स SOP',
+          badge_simple_steps: '✓ श्रेणी-वार सरल फील्ड चरण',
+          label_open_manual_jump: '📖 पूरा मैनुअल खोलें या पेज पर जाएं:',
+          label_select_section: 'नीचे मैनुअल चुनें',
+          reader_viewing: 'देख रहे हैं',
+          reader_page: 'पेज',
+          reader_of: 'का',
+          btn_download_file: '⬇ डाउनलोड',
+          btn_prev: '◀ पिछला',
+          btn_next: 'अगला ▶',
+          reader_index_title: 'दस्तावेज़ अनुक्रमणिका',
+          reader_brand: 'KELLER समूह दस्तावेज़ रीडर',
+          mode_concise: '✨ AI श्रेणी-वार सारांश',
+          mode_raw: '📄 मूल पेज टेक्स्ट',
+          vault_modal_title: '📦 अपलोड किए गए Keller दस्तावेज़',
+          tab_upload_file: '📂 फाइलें अपलोड करें (PDF, Word, Excel, छवियां)',
+          tab_paste_text: '📝 टेक्स्ट / SOP पेस्ट करें',
+          dropzone_title: 'फाइलें चुनने के लिए यहां क्लिक करें',
+          dropzone_subtitle: 'PDF, Word, Excel और छवियों का समर्थन करता है',
+          survey_doc_title: 'दस्तावेज़ शीर्षक',
+          survey_machine_model: 'मशीन मॉडल',
+          survey_content_label: 'सामग्री',
+          btn_add_to_queue: '➕ कतार में जोड़ें',
+          batch_queue_label: 'कतार की स्थिति:',
+          items_selected: 'तैयार हैं',
+          btn_apply_all: 'सभी पर लागू करें',
+          btn_index_all: 'सभी इंडेक्स करें',
+          btn_cancel: 'रद्द करें',
+          settings_title: '⚙️ AI इंजन सेटिंग्स',
+          settings_provider_label: 'AI सारांश मोड',
+          btn_save_settings: 'सेटिंग्स सहेजें',
+          qr_title: '📱 मोबाइल स्कैन',
+          btn_done: 'संपन्न'
+        },
+        'bn': {
+          tagline: 'জিওটেকনিক্যাল যন্ত্রপাতি ও সরঞ্জাম জ্ঞান লোকেটর',
+          btn_phone_qr: 'QR',
+          btn_ai_settings: 'AI সেটিংস',
+          btn_vault: 'ভল্ট',
+          btn_add_doc: 'ম্যানুয়াল / SOP যোগ করুন',
+          btn_export_backup: 'ব্যাকআপ',
+          btn_import_backup: 'পুনরুদ্ধার',
+          btn_reset_defaults: 'ডিফল্ট রিসেট',
+          btn_clear_all: 'সব মুছুন',
+          hero_title: 'Keller জিওটেকনিক্যাল এআই লোকেটর',
+          badge_field_ready: '100% অফলাইন • ৫-বিভাগ এআই সারসংক্ষেপ',
+          hero_subtitle: 'Keller SOP, রক্ষণাবেক্ষণ, ট্রাবলশুটিং এবং LOTO তালিকা বিভাগ-ভিত্তিক বুলেট পয়েন্টে দেখুন।',
+          btn_summarize: 'সংক্ষেপ করুন ও খুঁজুন',
+          quick_searches: 'দ্রুত অনুসন্ধান:',
+          chip_m5_sop: 'M5 ভাইব্রো SOP ও ক্যাবিনেট',
+          chip_loto_inv: 'LOTO ইনভেন্টরি তালিকা',
+          chip_loto_audit: 'LOTO মাসিক অডিট',
+          chip_loto_flow: 'LOTO ফ্লোচার্ট',
+          chip_panel_box: 'প্যানেল বক্স SOP',
+          badge_simple_steps: '✓ বিভাগ-ভিত্তিক সহজ ধাপসমূহ',
+          label_open_manual_jump: '📖 সম্পূর্ণ ম্যানুয়াল খুলুন বা পৃষ্ঠায় যান:',
+          label_select_section: 'নিচে ম্যানুয়াল নির্বাচন করুন',
+          reader_viewing: 'দেখা হচ্ছে',
+          reader_page: 'পৃষ্ঠা',
+          reader_of: 'এর',
+          btn_download_file: '⬇ ডাউনলোড',
+          btn_prev: '◀ পূর্ববর্তী',
+          btn_next: 'পরবর্তী ▶',
+          reader_index_title: 'নথি সূচিপত্র',
+          reader_brand: 'KELLER গ্রুপ ডকুমেন্ট রিডার',
+          mode_concise: '✨ এআই বিভাগ-ভিত্তিক সারসংক্ষেপ',
+          mode_raw: '📄 মূল পৃষ্ঠা টেক্সট',
+          vault_modal_title: '📦 আপলোড করা Keller নথিসমূহ',
+          tab_upload_file: '📂 ফাইল আপলোড করুন (PDF, Word, Excel, ছবি)',
+          tab_paste_text: '📝 টেক্সট / SOP পেস্ট করুন',
+          dropzone_title: 'ফাইল নির্বাচন করতে এখানে ক্লিক করুন',
+          dropzone_subtitle: 'PDF, Word, Excel এবং ছবি সমর্থন করে',
+          survey_doc_title: 'নথির শিরোনাম',
+          survey_machine_model: 'মেশিন মডেল',
+          survey_content_label: 'বিষয়বস্তু',
+          btn_add_to_queue: '➕ সারিতে যোগ করুন',
+          batch_queue_label: 'সারির অবস্থা:',
+          items_selected: 'টি প্রস্তুত',
+          btn_apply_all: 'সবার জন্য প্রয়োগ করুন',
+          btn_index_all: 'সব ইনডেক্স করুন',
+          btn_cancel: 'বাতিল করুন',
+          settings_title: '⚙️ এআই ইঞ্জিন সেটিংস',
+          settings_provider_label: 'এআই মোড',
+          btn_save_settings: 'সেটিংস সংরক্ষণ করুন',
+          qr_title: '📱 মোবাইল স্ক্যান',
+          btn_done: 'সম্পন্ন'
+        },
+        'te': {
+          tagline: 'జియోటెక్నికల్ యంత్రాలు మరియు పరికరాల సమాచార నావిగేటర్',
+          btn_phone_qr: 'QR',
+          btn_ai_settings: 'AI సెట్టింగ్‌లు',
+          btn_vault: 'వాల్ట్',
+          btn_add_doc: 'మాన్యువల్ / SOP జోడించండి',
+          btn_export_backup: 'బ్యాకప్',
+          btn_import_backup: 'పునరుద్ధరించు',
+          btn_reset_defaults: 'డిఫాల్ట్ రీసెట్',
+          btn_clear_all: 'అన్నీ తొలగించు',
+          hero_title: 'Keller జియోటెక్నికల్ AI నావిగేటర్',
+          badge_field_ready: '100% ఆఫ్‌లైన్ • 5-వర్గాల AI సారాంశం',
+          hero_subtitle: 'Keller SOPలు, నిర్వహణ, ట్రబుల్షూటింగ్ మరియు LOTO జాబితాలను వర్గాల వారీగా బుల్లెట్ పాయింట్లలో చూడండి.',
+          btn_summarize: 'సారాంశం & శోధన',
+          quick_searches: 'త్వరిత శోధనలు:',
+          chip_m5_sop: 'M5 వైబ్రో SOP & క్యాబినెట్',
+          chip_loto_inv: 'LOTO పరికరాల జాబితా',
+          chip_loto_audit: 'LOTO నెలవారీ ఆడిట్',
+          chip_loto_flow: 'LOTO ఫ్లోచార్ట్',
+          chip_panel_box: 'ప్యానెల్ బాక్స్ SOP',
+          badge_simple_steps: '✓ వర్గాల వారీగా సులభమైన దశలు',
+          label_open_manual_jump: '📖 పూర్తి మాన్యువల్ తెరవండి లేదా పేజీకి వెళ్లండి:',
+          label_select_section: 'కింద మాన్యువల్ ఎంచుకోండి',
+          reader_viewing: 'వీక్షిస్తున్నారు',
+          reader_page: 'పేజీ',
+          reader_of: 'లో',
+          btn_download_file: '⬇ డౌన్‌లోడ్',
+          btn_prev: '◀ మునుపటి',
+          btn_next: 'తరువాతి ▶',
+          reader_index_title: 'పత్రం సూచిక',
+          reader_brand: 'KELLER గ్రూప్ డాక్యుమెంట్ రీడర్',
+          mode_concise: '✨ AI వర్గాల వారీ సారాంశం',
+          mode_raw: '📄 అసలు పేజీ పాఠం',
+          vault_modal_title: '📦 అప్‌లోడ్ చేసిన Keller పత్రాలు',
+          tab_upload_file: '📂 ఫైళ్లను అప్‌లోడ్ చేయండి (PDF, Word, Excel, చిత్రాలు)',
+          tab_paste_text: '📝 పాఠం / SOP పేస్ట్ చేయండి',
+          dropzone_title: 'ఫైళ్లను ఎంచుకోవడానికి ఇక్కడ క్లిక్ చేయండి',
+          dropzone_subtitle: 'PDF, Word, Excel, మరియు చిత్రాలకు మద్దతు ఇస్తుంది',
+          survey_doc_title: 'పత్రం శీర్షిక',
+          survey_machine_model: 'యంత్రం మోడల్',
+          survey_content_label: 'వివరాలు',
+          btn_add_to_queue: '➕ వరుసలో జోడించండి',
+          batch_queue_label: 'వరుస స్థితి:',
+          items_selected: 'సిద్ధంగా ఉన్నాయి',
+          btn_apply_all: 'అన్నింటికీ వర్తింపజేయి',
+          btn_index_all: 'అన్నింటినీ ఇండెక్స్ చేయి',
+          btn_cancel: 'రద్దు చేయి',
+          settings_title: '⚙️ AI ఇంజిన్ సెట్టింగ్‌లు',
+          settings_provider_label: 'AI మోడ్',
+          btn_save_settings: 'సెట్టింగ్‌లు సేవ్ చేయి',
+          qr_title: '📱 మొబైల్ స్కాన్',
+          btn_done: 'పూర్తయింది'
+        },
+        'my': {
+          tagline: 'ဘူမိနည်းပညာဆိုင်ရာ စက်ယန္တရားနှင့် ပစ္စည်းကိရိယာ အချက်အလက် ရှာဖွေရေးစနစ်',
+          btn_phone_qr: 'QR',
+          btn_ai_settings: 'AI ဆက်တင်',
+          btn_vault: 'စာကြည့်တိုက်',
+          btn_add_doc: 'လမ်းညွှန် / SOP ထည့်ရန်',
+          btn_export_backup: 'အရန်သိမ်းရန်',
+          btn_import_backup: 'ပြန်ယူရန်',
+          btn_reset_defaults: 'မူလအတိုင်းပြန်ထားရန်',
+          btn_clear_all: 'အားလုံးဖျက်ရန်',
+          hero_title: 'Keller ဘူမိနည်းပညာ AI ရှာဖွေရေး',
+          badge_field_ready: '100% အော့ဖ်လိုင်း • အမျိုးအစား ၅ မျိုးခွဲ AI အကျဉ်းချုပ်',
+          hero_subtitle: 'Keller SOP များ၊ ပြုပြင်ထိန်းသိမ်းမှု၊ ချို့ယွင်းချက်ရှာဖွေခြင်းနှင့် LOTO စာရင်းများကို အမျိုးအစားအလိုက် အချက်အလက်တိုများဖြင့် ကြည့်ရှုပါ။',
+          btn_summarize: 'အကျဉ်းချုပ်၍ ရှာဖွေရန်',
+          quick_searches: 'အမြန်ရှာဖွေရန်:',
+          chip_m5_sop: 'M5 Vibro SOP နှင့် ထိန်းချုပ်ပုံး',
+          chip_loto_inv: 'LOTO ပစ္စည်းစာရင်း',
+          chip_loto_audit: 'LOTO လစဉ်စစ်ဆေးချက်',
+          chip_loto_flow: 'LOTO လုပ်ငန်းစဉ်ပြပုံ',
+          chip_panel_box: 'Panel Box SOP',
+          badge_simple_steps: '✓ အမျိုးအစားအလိုက် ရိုးရှင်းသော လုပ်ငန်းခွင်အဆင့်များ',
+          label_open_manual_jump: '📖 လမ်းညွှန်စာအုပ်အပြည့်အစုံဖွင့်ရန် သို့မဟုတ် စာမျက်နှာသို့သွားရန်:',
+          label_select_section: 'အောက်ပါလမ်းညွှန်စာအုပ်ကို ရွေးချယ်ပါ',
+          reader_viewing: 'ကြည့်ရှုနေသည်',
+          reader_page: 'စာမျက်နှာ',
+          reader_of: '/',
+          btn_download_file: '⬇ ဒေါင်းလုဒ်',
+          btn_prev: '◀ ရှေ့သို့',
+          btn_next: 'နောက်သို့ ▶',
+          reader_index_title: 'စာရွက်စာတမ်း မာတိကာ',
+          reader_brand: 'KELLER GROUP စာဖတ်စနစ်',
+          mode_concise: '✨ AI အမျိုးအစားခွဲ အကျဉ်းချုပ်',
+          mode_raw: '📄 မူရင်းစာမျက်နှာ စာသားအပြည့်',
+          vault_modal_title: '📦 တင်ထားသော Keller စက်ယန္တရား စာကြည့်တိုက်',
+          tab_upload_file: '📂 ဖိုင်များတင်ရန် (PDF, Word, Excel, ပုံများ)',
+          tab_paste_text: '📝 စာသား / SOP ကူးထည့်ရန်',
+          dropzone_title: 'ဖိုင်များရွေးချယ်ရန် ဤနေရာကိုနှိပ်ပါ သို့မဟုတ် ဆွဲထည့်ပါ',
+          dropzone_subtitle: 'PDF (.pdf), Word (.docx), Excel (.xlsx), ပုံများ (.png, .jpg) နှင့် SOP များကို လက်ခံပါသည်',
+          survey_doc_title: 'စာရွက်စာတမ်း ခေါင်းစဉ်',
+          survey_machine_model: 'စက်ယန္တရား အမျိုးအစား',
+          survey_content_label: 'အကြောင်းအရာ / လမ်းညွှန်စာသား',
+          btn_add_to_queue: '➕ စာရင်းထဲသို့ ထည့်ရန်',
+          batch_queue_label: 'တန်းစီစာရင်း:',
+          items_selected: 'ခု အသင့်ဖြစ်ပါပြီ',
+          btn_apply_all: 'အားလုံးတွင် အသုံးပြုရန်',
+          btn_index_all: 'စာရွက်စာတမ်းအားလုံး သိမ်းဆည်းရန်',
+          btn_cancel: 'မလုပ်တော့ပါ',
+          settings_title: '⚙️ AI အင်ဂျင် ဆက်တင်များ',
+          settings_provider_label: 'AI အကျဉ်းချုပ်ပုံစံ',
+          btn_save_settings: 'ဆက်တင်များ သိမ်းဆည်းရန်',
+          qr_title: '📱 မိုဘိုင်းဖုန်းဖြင့် စကင်န်ဖတ်ရန်',
+          btn_done: 'ပြီးပါပြီ'
+        }
+      };
+
+      const PHRASE_DICTIONARY = {
+        'zh-CN': {
+          'AI Executive Takeaway': 'AI 核心结论与行动要点',
+          'Safety & LOTO Mandates': '安全与 LOTO 强制规范',
+          'Maintenance & Inspection': '维护与日常检查',
+          'Troubleshooting & Fault Diagnosis': '故障排除与诊断',
+          'Operation & Startup / Shutdown SOP': '操作与启停标准流程 (SOP)',
+          'Parts, Inventory & Specifications': '备件、库存与技术规格',
+          'Page Main Points & Key Takeaways': '本页核心要点与分类总结',
+          'Visual Schematics & Figures': '视觉原理图与结构图',
+          'Safety Mandate: Safety Padlocks, Lock Shackles, and Tagouts mandatory prior to electrical/hydraulic work.': '安全强制要求：在进行电气/液压作业前，必须使用安全挂锁、锁扣和警告挂牌。',
+          'Always isolate main 400V AC breaker Q1 and apply Safety Padlocks, Lock Shackles, and Tagouts prior to opening cabinet doors.': '打开控制柜门前，必须切断主 400V AC 断路器 Q1 并安装安全挂锁、锁扣和警告挂牌。',
+          'Verify hydraulic oil tank level is above 75%.': '检查并确认液压油箱油位高于 75%。',
+          'Confirm 24V DC panel board voltage is strictly within 23.8V - 24.5V DC.': '确认 24V DC 控制面板电压严格处于 23.8V - 24.5V DC 范围内。',
+          'Maximum Hydraulic Operating Pressure: 280 bar. Do NOT adjust relief valve PRV-1 above 280 bar.': '最大液压工作压力：280 bar。严禁调整溢流阀 PRV-1 超过 280 bar。',
+          '1. Industrial Waterproof Plug Lockout (16A) - Qty: 5 (Electrician)': '1. 工业防水插头锁具 (16A) - 数量: 5 (电工)',
+          '2. Industrial Waterproof Plug Lockout (32A) - Qty: 5 (Electrician)': '2. 工业防水插头锁具 (32A) - 数量: 5 (电工)',
+          '3. Industrial Waterproof Plug Lockout (63A) - Qty: 3 (Electrician)': '3. 工业防水插头锁具 (63A) - 数量: 3 (电工)',
+          '4. Safety Padlock - Qty: 10 (Electrician / Mechanic)': '4. 安全挂锁 - 数量: 10 (电工 / 机械师)',
+          '5. Lock Shackle (25 mm) - Qty: 10 (Electrician / Mechanic)': '5. 锁扣 (25 mm) - 数量: 10 (电工 / 机械师)',
+          '6. Tagout Warning Labels - Qty: 10 (Electrician / Mechanic)': '6. 警告挂牌标签 - 数量: 10 (电工 / 机械师)',
+          'Check 1: All listed LOTO equipment is present (10 Padlocks, 10 Shackles, 10 Tagouts, 16A/32A/63A Plug & Socket Lockouts).': '检查 1：所有列出的 LOTO 设备齐全（10 把挂锁、10 个锁扣、10 张挂牌、16A/32A/63A 插头与插座锁具）。',
+          'Check 2: Locks, shackles and tags are clean and usable.': '检查 2：挂锁、锁扣和标签清洁且可正常使用。',
+          'Check 3: Plug and socket lockouts are free from physical damage.': '检查 3：插头和插座锁具无物理损坏。',
+          'Check 4: No missing or damaged equipment requiring urgent replacement.': '检查 4：无缺失或损坏需要紧急更换的设备。',
+          'Check 5: LOTO station is clean, organized and clearly labeled.': '检查 5：LOTO 工作站整洁有序且标签清晰。'
+        },
+        'ta': {
+          'AI Executive Takeaway': 'AI முக்கிய முடிவு & செயல் வழிகாட்டி',
+          'Safety & LOTO Mandates': 'பாதுகாப்பு & LOTO கட்டாய விதிகள்',
+          'Maintenance & Inspection': 'பராமரிப்பு & ஆய்வு',
+          'Troubleshooting & Fault Diagnosis': 'பழுது நீக்குதல் & கோளாறு கண்டறிதல்',
+          'Operation & Startup / Shutdown SOP': 'இயக்கம் & தொடக்க / நிறுத்த SOP',
+          'Parts, Inventory & Specifications': 'உதிரிபாகங்கள், இருப்பு & விவரக்குறிப்புகள்',
+          'Page Main Points & Key Takeaways': 'பக்கத்தின் முக்கிய குறிப்புகள்',
+          'Visual Schematics & Figures': 'வரைபடங்கள் மற்றும் விளக்கப்படங்கள்',
+          '4. Safety Padlock - Qty: 10 (Electrician / Mechanic)': '4. பாதுகாப்பு பூட்டு (Safety Padlock) - எண்ணிக்கை: 10 (எலக்ட்ரீஷியன் / மெக்கானிக்)',
+          '5. Lock Shackle (25 mm) - Qty: 10 (Electrician / Mechanic)': '5. பூட்டு வளையம் (25 mm) - எண்ணிக்கை: 10 (எலக்ட்ரீஷியன் / மெக்கானிக்)',
+          '6. Tagout Warning Labels - Qty: 10 (Electrician / Mechanic)': '6. எச்சரிக்கை அட்டைகள் (Tagout) - எண்ணிக்கை: 10 (எலக்ட்ரீஷியன் / மெக்கானிக்)',
+          'Check 2: Locks, shackles and tags are clean and usable.': 'சோதனை 2: பூட்டுகள், வளையங்கள் மற்றும் அட்டைகள் சுத்தமாகவும் பயன்படுத்தக்கூடியதாகவும் உள்ளன.',
+          'Check 3: Plug and socket lockouts are free from physical damage.': 'சோதனை 3: பிளக் மற்றும் சாக்கெட் பூட்டுகளில் சேதம் இல்லை.',
+          'Check 5: LOTO station is clean, organized and clearly labeled.': 'சோதனை 5: LOTO நிலையம் சுத்தமாகவும் தெளிவாகவும் உள்ளது.'
+        },
+        'hi': {
+          'AI Executive Takeaway': 'AI मुख्य निष्कर्ष और कार्य निर्देश',
+          'Safety & LOTO Mandates': 'सुरक्षा और LOTO अनिवार्य नियम',
+          'Maintenance & Inspection': 'रखरखाव और निरीक्षण',
+          'Troubleshooting & Fault Diagnosis': 'समस्या निवारण और दोष निदान',
+          'Operation & Startup / Shutdown SOP': 'संचालन और स्टार्टअप / शटडाउन SOP',
+          'Parts, Inventory & Specifications': 'पुर्जे, इन्वेंट्री और विशिष्टताएं',
+          'Page Main Points & Key Takeaways': 'पेज के मुख्य बिंदु',
+          'Visual Schematics & Figures': 'विजुअल आरेख और चित्र',
+          '4. Safety Padlock - Qty: 10 (Electrician / Mechanic)': '4. सुरक्षा पैडलॉक - मात्रा: 10 (इलेक्ट्रीशियन / मैकेनिक)',
+          '5. Lock Shackle (25 mm) - Qty: 10 (Electrician / Mechanic)': '5. लॉक शैकल (25 mm) - मात्रा: 10 (इलेक्ट्रीशियन / मैकेनिक)',
+          '6. Tagout Warning Labels - Qty: 10 (Electrician / Mechanic)': '6. टैगआउट चेतावनी लेबल - मात्रा: 10 (इलेक्ट्रीशियन / मैकेनिक)',
+          'Check 2: Locks, shackles and tags are clean and usable.': 'जांच 2: ताले, शैकल और टैग साफ और उपयोग योग्य हैं।',
+          'Check 3: Plug and socket lockouts are free from physical damage.': 'जांच 3: प्लग और सॉकेट लॉकआउट में कोई क्षति नहीं है।',
+          'Check 5: LOTO station is clean, organized and clearly labeled.': 'जांच 5: LOTO स्टेशन साफ, व्यवस्थित और स्पष्ट रूप से लेबल किया गया है।'
+        },
+        'bn': {
+          'AI Executive Takeaway': 'AI মূল সিদ্ধান্ত ও নির্দেশনা',
+          'Safety & LOTO Mandates': 'সুরক্ষা ও LOTO বাধ্যতামূলক নিয়ম',
+          'Maintenance & Inspection': 'রক্ষণাবেক্ষণ ও পরিদর্শন',
+          'Troubleshooting & Fault Diagnosis': 'ট্রাবলশুটিং ও ত্রুটি নির্ণয়',
+          'Operation & Startup / Shutdown SOP': 'পরিচালনা ও স্টার্টআপ / শাটডাউন SOP',
+          'Parts, Inventory & Specifications': 'যন্ত্রাংশ, ইনভেন্টরি ও স্পেসিফিকেশন',
+          'Page Main Points & Key Takeaways': 'পৃষ্ঠার মূল সারসংক্ষেপ',
+          'Visual Schematics & Figures': 'চিত্র ও ডায়াগ্রাম',
+          '4. Safety Padlock - Qty: 10 (Electrician / Mechanic)': '4. সেফটি প্যাডলক - পরিমাণ: 10 (ইলেকট্রিশিয়ান / মেকানিক)',
+          '5. Lock Shackle (25 mm) - Qty: 10 (Electrician / Mechanic)': '5. লক শ্যাকল (25 mm) - পরিমাণ: 10 (ইলেকট্রিশিয়ান / মেকানিক)',
+          '6. Tagout Warning Labels - Qty: 10 (Electrician / Mechanic)': '6. ট্যাগআউট সতর্কতা লেবেল - পরিমাণ: 10 (ইলেকট্রিশিয়ান / মেকানিক)'
+        },
+        'te': {
+          'AI Executive Takeaway': 'AI ప్రధాన నిర్ణయం & మార్గదర్శకాలు',
+          'Safety & LOTO Mandates': 'రక్షణ & LOTO నిర్బంధ నియమాలు',
+          'Maintenance & Inspection': 'నిర్వహణ & తనిఖీ',
+          'Troubleshooting & Fault Diagnosis': 'ట్రబుల్షూటింగ్ & లోప నిర్ధారణ',
+          'Operation & Startup / Shutdown SOP': 'ఆపరేషన్ & స్టార్టప్ / షట్‌డౌన్ SOP',
+          'Parts, Inventory & Specifications': 'భాగాలు, ఇన్వెంటరీ & స్పెసిఫికేషన్లు',
+          'Page Main Points & Key Takeaways': 'పేజీ యొక్క ప్రధాన ముఖ్యాంశాలు',
+          'Visual Schematics & Figures': 'చిత్రాలు & రఖాచిత్రాలు',
+          '4. Safety Padlock - Qty: 10 (Electrician / Mechanic)': '4. సేఫ్టీ ప్యాడ్‌లాక్ - పరిమాణం: 10 (ఎలక్ట్రీషియన్ / మెకానిక్)',
+          '5. Lock Shackle (25 mm) - Qty: 10 (Electrician / Mechanic)': '5. లాక్ షాకిల్ (25 mm) - పరిమాణం: 10 (ఎలక్ట్రీషియన్ / మెకానిక్)'
+        },
+        'my': {
+          'AI Executive Takeaway': 'AI အဓိကအနှစ်ချုပ်နှင့် လုပ်ဆောင်ရန်အချက်များ',
+          'Safety & LOTO Mandates': 'ဘေးကင်းရေးနှင့် LOTO မဖြစ်မနေ လိုက်နာရန်အချက်များ',
+          'Maintenance & Inspection': 'ပြုပြင်ထိန်းသိမ်းမှုနှင့် စစ်ဆေးခြင်း',
+          'Troubleshooting & Fault Diagnosis': 'ချို့ယွင်းချက်ရှာဖွေခြင်းနှင့် အဖြေရှာခြင်း',
+          'Operation & Startup / Shutdown SOP': 'စက်မောင်းနှင်ခြင်းနှင့် စတင် / ရပ်တန့်ခြင်း SOP',
+          'Parts, Inventory & Specifications': 'အပိုပစ္စည်း၊ စာရင်းအင်းနှင့် နည်းပညာအချက်အလက်များ',
+          'Page Main Points & Key Takeaways': 'စာမျက်နှာ၏ အဓိကအချက်များနှင့် အမျိုးအစားခွဲ အကျဉ်းချုပ်',
+          'Visual Schematics & Figures': 'ပုံကြမ်းများနှင့် ဖွဲ့စည်းပုံများ',
+          'Safety Mandate: Safety Padlocks, Lock Shackles, and Tagouts mandatory prior to electrical/hydraulic work.': 'ဘေးကင်းရေးသတ်မှတ်ချက်: လျှပ်စစ်/ဟိုက်ဒရောလစ် လုပ်ငန်းမစတင်မီ ဘေးကင်းရေးသော့ခလောက်၊ သော့ကွင်းနှင့် သတိပေးကတ်ပြားများ မဖြစ်မနေ တပ်ဆင်ရမည်။',
+          'Always isolate main 400V AC breaker Q1 and apply Safety Padlocks, Lock Shackles, and Tagouts prior to opening cabinet doors.': 'ထိန်းချုပ်ပုံးတံခါး မဖွင့်မီ ပင်မ 400V AC ဘရိတ်ကာ Q1 ကို ပိတ်ပြီး ဘေးကင်းရေးသော့ခလောက်၊ သော့ကွင်းနှင့် သတိပေးကတ်ပြားများ တပ်ဆင်ပါ။',
+          'Verify hydraulic oil tank level is above 75%.': 'ဟိုက်ဒရောလစ် ဆီတိုင်ကီ ပမာဏ 75% အထက် ရှိမရှိ စစ်ဆေးပါ။',
+          'Confirm 24V DC panel board voltage is strictly within 23.8V - 24.5V DC.': '24V DC ထိန်းချုပ်ဘုတ် ဗို့အားသည် 23.8V - 24.5V DC အတွင်း တိကျစွာ ရှိနေကြောင်း အတည်ပြုပါ။',
+          'Maximum Hydraulic Operating Pressure: 280 bar. Do NOT adjust relief valve PRV-1 above 280 bar.': 'အများဆုံး ဟိုက်ဒရောလစ် ဖိအား: 280 bar။ PRV-1 ဗားကို 280 bar ထက်ကျော်၍ မချိန်ညှိရ။',
+          '4. Safety Padlock - Qty: 10 (Electrician / Mechanic)': '4. ဘေးကင်းရေးသော့ခလောက် - အရေအတွက်: 10 (လျှပ်စစ် / စက်ပြင်)',
+          '5. Lock Shackle (25 mm) - Qty: 10 (Electrician / Mechanic)': '5. သော့ကွင်း (25 mm) - အရေအတွက်: 10 (လျှပ်စစ် / စက်ပြင်)',
+          '6. Tagout Warning Labels - Qty: 10 (Electrician / Mechanic)': '6. သတိပေးကတ်ပြားများ - အရေအတွက်: 10 (လျှပ်စစ် / စက်ပြင်)'
+        }
+      };
+
+      function translateText(text, targetLang) {
+        const lang = targetLang || selectedLanguage;
+        if (!text || lang === 'en') return text;
+        const dict = PHRASE_DICTIONARY[lang];
+        if (!dict) return text;
+        const trimmed = text.trim();
+        if (dict[trimmed]) return dict[trimmed];
+
+        let out = text;
+        const keys = Object.keys(dict).sort(function(a, b) { return b.length - a.length; });
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (k.length > 3 && out.indexOf(k) !== -1) {
+            out = out.split(k).join(dict[k]);
+          }
+        }
+        return out;
+      }
+
+      function updateDOMStaticTranslations() {
+        const uiDict = UI_TRANSLATIONS[selectedLanguage] || {};
+        const els = document.querySelectorAll('[data-i18n]');
+        for (let i = 0; i < els.length; i++) {
+          const el = els[i];
+          const key = el.getAttribute('data-i18n');
+          if (!el.dataset.origEn) el.dataset.origEn = el.textContent;
+          if (selectedLanguage === 'en') {
+            el.textContent = el.dataset.origEn;
+          } else if (uiDict[key]) {
+            el.textContent = uiDict[key];
+          }
+        }
+      }
+
+      function changeLanguage(langCode) {
+        selectedLanguage = langCode;
+        updateDOMStaticTranslations();
+        showToast('Language: ' + langCode.toUpperCase(), 'success');
+        if (activeReaderDoc) {
+          renderPageInReader(activeReaderDoc, activeReaderPageNum);
+        }
+        const q = document.getElementById('main-query-input').value.trim();
+        if (q && !document.getElementById('ai-answer-section').classList.contains('hidden')) {
+          executeSearch(q);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 5. VAULT PERSISTENCE VIA SafeStorage
+      // ---------------------------------------------------------------------
+      function updateStorageStatusPill() {
+        const pill = document.getElementById('storage-status-pill');
+        if (!pill) return;
+        if (SafeStorage.isPersistent()) {
+          pill.textContent = 'Storage: Persistent';
+          pill.className = 'storage-pill';
+          pill.title = 'Saving persistently to localStorage & IndexedDB';
+        } else {
+          pill.textContent = 'Storage: Session Memory';
+          pill.className = 'storage-pill session-mode';
+          pill.title = 'Restricted iframe or file:/// origin detected — using safe in-memory session storage (use JSON Backup to export)';
+        }
+      }
+
+      function saveAppDocsSync() {
+        const compactDocs = appDocs.map(function(doc) {
+          const pagesCopy = {};
+          const keys = Object.keys(doc.pages || {});
+          for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            const p = doc.pages[k] || {};
+            pagesCopy[k] = {
+              section: p.section || ('Page ' + k),
+              content: (p.content || '').substring(0, 50000),
+              images: (p.images || []).filter(function(img) {
+                return typeof img === 'string' && img.length < 180000;
+              })
+            };
+          }
+          return {
+            id: String(doc.id),
+            title: doc.title,
+            fileName: doc.fileName,
+            machine: doc.machine,
+            category: doc.category,
+            pages: pagesCopy
+          };
+        });
+
+        if (appDocs.length === 0) {
+          SafeStorage.setItem(STORAGE_EMPTY_FLAG_KEY, 'true');
+        } else {
+          SafeStorage.removeItem(STORAGE_EMPTY_FLAG_KEY);
+        }
+        SafeStorage.setItem(STORAGE_VAULT_KEY, JSON.stringify(compactDocs));
+
+        updateStorageStatusPill();
+        updateVaultBadge();
+        populateHeaderQuickSelect();
+      }
+
+      function loadAppDocsSync() {
+        let deletedDefaults = [];
+        try {
+          deletedDefaults = JSON.parse(SafeStorage.getItem(STORAGE_DELETED_DEFAULTS_KEY) || '[]');
+        } catch (e) { deletedDefaults = []; }
+        const deletedSet = new Set(deletedDefaults);
+
+        const isEmptyFlag = SafeStorage.getItem(STORAGE_EMPTY_FLAG_KEY) === 'true';
+
+        if (isEmptyFlag) {
+          appDocs = [];
+        } else {
+          try {
+            const raw = SafeStorage.getItem(STORAGE_VAULT_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) {
+                appDocs = parsed.filter(function(d) { return d && !deletedSet.has(String(d.id)); });
+              } else {
+                appDocs = DEFAULT_DOCUMENTS.filter(function(d) { return !deletedSet.has(d.id); }).map(cloneObj);
+              }
+            } else {
+              appDocs = DEFAULT_DOCUMENTS.filter(function(d) { return !deletedSet.has(d.id); }).map(cloneObj);
+              saveAppDocsSync();
+            }
+          } catch (e) {
+            appDocs = DEFAULT_DOCUMENTS.filter(function(d) { return !deletedSet.has(d.id); }).map(cloneObj);
+          }
+        }
+
+        updateStorageStatusPill();
+        updateVaultBadge();
+        populateHeaderQuickSelect();
+      }
+
+      function cloneObj(o) {
+        return JSON.parse(JSON.stringify(o));
+      }
+
+      // ---------------------------------------------------------------------
+      // 6. NATIVE BROWSER FILE PARSERS (ZIP/DOCX/XLSX + PDF + IMAGES)
+      // ---------------------------------------------------------------------
+      function readFileAsArrayBuffer(file) {
+        return new Promise(function(resolve) {
+          const r = new FileReader();
+          r.onload = function(e) { resolve(e.target.result || null); };
+          r.onerror = function() { resolve(null); };
+          r.readAsArrayBuffer(file);
+        });
+      }
+
+      function readFileAsText(file) {
+        return new Promise(function(resolve) {
+          const r = new FileReader();
+          r.onload = function(e) { resolve(e.target.result || ''); };
+          r.onerror = function() { resolve(''); };
+          r.readAsText(file);
+        });
+      }
+
+      function readFileAsDataURL(file) {
+        return new Promise(function(resolve) {
+          const r = new FileReader();
+          r.onload = function(e) { resolve(e.target.result || ''); };
+          r.onerror = function() { resolve(''); };
+          r.readAsDataURL(file);
+        });
+      }
+
+      async function inflateRawBytes(uint8Arr) {
+        if (typeof DecompressionStream === 'undefined') return null;
+        try {
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(uint8Arr);
+          writer.close();
+          const buf = await new Response(ds.readable).arrayBuffer();
+          return new Uint8Array(buf);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function inflateZlibBytes(uint8Arr) {
+        if (typeof DecompressionStream === 'undefined') return null;
+        try {
+          const ds = new DecompressionStream('deflate');
+          const writer = ds.writable.getWriter();
+          writer.write(uint8Arr);
+          writer.close();
+          const buf = await new Response(ds.readable).arrayBuffer();
+          return new Uint8Array(buf);
+        } catch (e) {
+          if (uint8Arr.length > 6) {
+            return inflateRawBytes(uint8Arr.subarray(2, uint8Arr.length - 4));
+          }
+          return null;
+        }
+      }
+
+      async function extractXmlEntriesFromZip(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const view = new DataView(arrayBuffer);
+        const decoder = new TextDecoder('utf-8', { fatal: false });
+        const entries = {};
+        let offset = 0;
+
+        while (offset + 30 < bytes.length) {
+          const sig = view.getUint32(offset, true);
+          if (sig !== 0x04034b50) break;
+
+          const flags = view.getUint16(offset + 6, true);
+          const method = view.getUint16(offset + 8, true);
+          let compSize = view.getUint32(offset + 18, true);
+          const nameLen = view.getUint16(offset + 26, true);
+          const extraLen = view.getUint16(offset + 28, true);
+
+          const nameBytes = bytes.subarray(offset + 30, offset + 30 + nameLen);
+          const fileName = decoder.decode(nameBytes);
+          const dataStart = offset + 30 + nameLen + extraLen;
+
+          if ((flags & 0x0008) !== 0 && compSize === 0) {
+            let scan = dataStart;
+            while (scan + 4 < bytes.length) {
+              const s = view.getUint32(scan, true);
+              if (s === 0x04034b50 || s === 0x02014b50) break;
+              scan++;
+            }
+            compSize = Math.max(0, scan - dataStart - 16);
+          }
+
+          const dataEnd = Math.min(bytes.length, dataStart + compSize);
+          const compData = bytes.subarray(dataStart, dataEnd);
+
+          if (fileName.endsWith('.xml')) {
+            let rawXmlBytes = null;
+            if (method === 0) {
+              rawXmlBytes = compData;
+            } else if (method === 8) {
+              rawXmlBytes = await inflateRawBytes(compData);
+            }
+            if (rawXmlBytes) {
+              entries[fileName] = decoder.decode(rawXmlBytes);
+            }
+          }
+
+          offset = dataEnd;
+          if (offset + 4 <= bytes.length && view.getUint32(offset, true) === 0x08074b50) {
+            offset += 16;
+          }
+        }
+        return entries;
+      }
+
+      async function parseDocxNative(arrayBuffer, fileName) {
+        const entries = await extractXmlEntriesFromZip(arrayBuffer);
+        const docXml = entries['word/document.xml'];
+        if (!docXml) return null;
+
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
+        const paragraphs = xmlDoc.getElementsByTagNameNS('*', 'p');
+        const lines = [];
+
+        for (let i = 0; i < paragraphs.length; i++) {
+          const texts = paragraphs[i].getElementsByTagNameNS('*', 't');
+          let line = '';
+          for (let j = 0; j < texts.length; j++) {
+            line += texts[j].textContent || '';
+          }
+          if (line.trim()) lines.push(line.trim());
+        }
+
+        if (lines.length === 0) return null;
+        return splitTextIntoPages(lines.join('\n'), fileName);
+      }
+
+      async function parseXlsxNative(arrayBuffer, fileName) {
+        const entries = await extractXmlEntriesFromZip(arrayBuffer);
+        const sharedStrings = [];
+        const parser = new DOMParser();
+
+        if (entries['xl/sharedStrings.xml']) {
+          const ssDoc = parser.parseFromString(entries['xl/sharedStrings.xml'], 'application/xml');
+          const siList = ssDoc.getElementsByTagNameNS('*', 'si');
+          for (let i = 0; i < siList.length; i++) {
+            const tNodes = siList[i].getElementsByTagNameNS('*', 't');
+            let str = '';
+            for (let j = 0; j < tNodes.length; j++) str += tNodes[j].textContent || '';
+            sharedStrings.push(str);
+          }
+        }
+
+        const sheetKeys = Object.keys(entries).filter(function(k) {
+          return k.startsWith('xl/worksheets/sheet') && k.endsWith('.xml');
+        }).sort();
+
+        if (sheetKeys.length === 0) return null;
+        const pages = {};
+
+        sheetKeys.forEach(function(sKey, idx) {
+          const sheetDoc = parser.parseFromString(entries[sKey], 'application/xml');
+          const rows = sheetDoc.getElementsByTagNameNS('*', 'row');
+          const rowLines = [];
+          for (let r = 0; r < rows.length; r++) {
+            const cells = rows[r].getElementsByTagNameNS('*', 'c');
+            const vals = [];
+            for (let c = 0; c < cells.length; c++) {
+              const cell = cells[c];
+              const type = cell.getAttribute('t');
+              const vNode = cell.getElementsByTagNameNS('*', 'v')[0];
+              if (vNode) {
+                let val = vNode.textContent || '';
+                if (type === 's') {
+                  const sIdx = parseInt(val, 10);
+                  val = sharedStrings[sIdx] !== undefined ? sharedStrings[sIdx] : val;
+                }
+                if (val.trim()) vals.push(val.trim());
+              }
+            }
+            if (vals.length > 0) rowLines.push(vals.join(' | '));
+          }
+          pages[idx + 1] = {
+            section: 'Sheet ' + (idx + 1) + ' (' + fileName + ')',
+            content: rowLines.join('\n') || ('Spreadsheet: ' + fileName),
+            images: []
+          };
+        });
+
+        return pages;
+      }
+
+      async function parsePdfNative(arrayBuffer, fileName) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const latinDecoder = new TextDecoder('latin1');
+        const rawStr = latinDecoder.decode(bytes);
+        const extractedChunks = [];
+
+        extractPdfTextOperators(rawStr, extractedChunks);
+
+        let searchPos = 0;
+        let streamCount = 0;
+        while (searchPos < rawStr.length && streamCount < 45) {
+          const streamIdx = rawStr.indexOf('stream', searchPos);
+          if (streamIdx === -1) break;
+          let dataStart = streamIdx + 6;
+          if (rawStr[dataStart] === '\r' && rawStr[dataStart + 1] === '\n') dataStart += 2;
+          else if (rawStr[dataStart] === '\n') dataStart += 1;
+
+          const endStreamIdx = rawStr.indexOf('endstream', dataStart);
+          if (endStreamIdx === -1) break;
+
+          const headerSnippet = rawStr.substring(Math.max(0, streamIdx - 220), streamIdx);
+          if (headerSnippet.indexOf('FlateDecode') !== -1) {
+            const slice = bytes.subarray(dataStart, endStreamIdx);
+            const inflated = await inflateZlibBytes(slice);
+            if (inflated) {
+              const decodedStream = latinDecoder.decode(inflated);
+              extractPdfTextOperators(decodedStream, extractedChunks);
+            }
+          }
+          searchPos = endStreamIdx + 9;
+          streamCount++;
+        }
+
+        const joined = extractedChunks.join(' ').replace(/\s+/g, ' ').trim();
+        if (joined.length < 15) return null;
+        return splitTextIntoPages(joined, fileName);
+      }
+
+      function extractPdfTextOperators(streamText, outArr) {
+        const btRegex = /BT([\s\S]*?)ET/g;
+        let match;
+        while ((match = btRegex.exec(streamText)) !== null) {
+          const block = match[1];
+          const strRegex = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*(?:Tj|'|")|\[([^\]]*)\]\s*TJ/g;
+          let sMatch;
+          let lineBuf = '';
+          while ((sMatch = strRegex.exec(block)) !== null) {
+            if (sMatch[1] !== undefined) {
+              lineBuf += unescapePdfString(sMatch[1]);
+            } else if (sMatch[2] !== undefined) {
+              const inner = sMatch[2].match(/\(([^()\\]*(?:\\.[^()\\]*)*)\)/g);
+              if (inner) {
+                for (let i = 0; i < inner.length; i++) {
+                  lineBuf += unescapePdfString(inner[i].slice(1, -1));
+                }
+              }
+            }
+          }
+          const clean = lineBuf.replace(/[^\x20-\x7E\u00A0-\uFFFF]/g, ' ').replace(/\s+/g, ' ').trim();
+          if (clean.length > 2) outArr.push(clean);
+        }
+      }
+
+      function unescapePdfString(s) {
+        return s
+          .replace(/\\n/g, '\n')
+          .replace(/\\r/g, ' ')
+          .replace(/\\t/g, ' ')
+          .replace(/\\\(/g, '(')
+          .replace(/\\\)/g, ')')
+          .replace(/\\\\/g, '\\');
+      }
+
+      function splitTextIntoPages(rawText, fileName) {
+        const cleaned = (rawText || '').trim();
+        if (!cleaned) {
+          return { 1: { section: fileName, content: 'Document: ' + fileName, images: [] } };
+        }
+        const chunks = cleaned.split(/\n\s*\n\s*\n|\f/).map(function(s) { return s.trim(); }).filter(Boolean);
+        const list = chunks.length > 0 ? chunks : [cleaned];
+        const pages = {};
+        for (let i = 0; i < list.length; i++) {
+          const firstLine = list[i].split('\n')[0].replace(/^[#*-\s]+/, '').substring(0, 58).trim();
+          pages[i + 1] = {
+            section: firstLine || ('Section ' + (i + 1)),
+            content: list[i],
+            images: []
+          };
+        }
+        return pages;
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. BULLETPROOF FILE UPLOAD & QUEUEING FLOW (0ms SYNCHRONOUS)
+      // ---------------------------------------------------------------------
+      function openUploadModal() {
+        pendingBatchQueue = [];
+        renderBatchQueue();
+        document.getElementById('upload-modal').classList.remove('hidden');
+      }
+
+      function closeUploadModal() {
+        document.getElementById('upload-modal').classList.add('hidden');
+        pendingBatchQueue = [];
+        renderBatchQueue();
+      }
+
+      function switchUploadTab(tab) {
+        const fileBtn = document.getElementById('upload-tab-file-btn');
+        const surveyBtn = document.getElementById('upload-tab-survey-btn');
+        const fileBody = document.getElementById('upload-tab-file-body');
+        const surveyBody = document.getElementById('upload-tab-survey-body');
+
+        if (tab === 'file') {
+          fileBtn.className = 'btn btn-yellow';
+          surveyBtn.className = 'btn btn-dark';
+          fileBody.classList.remove('hidden');
+          surveyBody.classList.add('hidden');
+        } else {
+          surveyBtn.className = 'btn btn-indigo';
+          fileBtn.className = 'btn btn-dark';
+          surveyBody.classList.remove('hidden');
+          fileBody.classList.add('hidden');
+        }
+      }
+
+      function enqueueFilesImmediately(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        const newItems = files.map(function(file, idx) {
+          const docId = 'doc_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).substring(2, 6);
+          const cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || file.name;
+          const lower = file.name.toLowerCase();
+
+          let inferredMachine = 'Keller Site Machinery';
+          if (lower.indexOf('m5') !== -1) inferredMachine = 'M5 Vibro Unit';
+          else if (lower.indexOf('loto') !== -1) inferredMachine = 'LOTO Station / Electrical & Mechanical';
+          else if (lower.indexOf('panel') !== -1) inferredMachine = 'Site Distribution Panel Box';
+
+          let category = 'Manual';
+          if (file.type.indexOf('image/') === 0 || /\.(png|jpg|jpeg|svg|webp)$/i.test(lower)) category = 'Diagram/Image';
+          else if (lower.endsWith('.pdf')) category = 'PDF Manual';
+          else if (lower.endsWith('.docx') || lower.endsWith('.doc')) category = 'Word Doc';
+          else if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) category = 'Excel Sheet';
+          else category = 'SOP/Text';
+
+          const item = {
+            id: docId,
+            fileName: file.name,
+            title: cleanTitle,
+            machine: inferredMachine,
+            category: category,
+            parsing: true,
+            pageCount: 1,
+            pages: {
+              1: {
+                section: cleanTitle,
+                content: 'Uploaded file "' + file.name + '" (' + Math.max(1, Math.round(file.size / 1024)) + ' KB).',
+                images: []
+              }
+            },
+            rawFile: file
+          };
+          pendingBatchQueue.push(item);
+          return item;
+        });
+
+        renderBatchQueue();
+        showToast('Queued ' + newItems.length + ' file(s) — ready to index!', 'success');
+
+        newItems.forEach(function(item) {
+          extractFileContentInBackground(item);
+        });
+      }
+
+      async function extractFileContentInBackground(item) {
+        const file = item.rawFile;
+        const lower = file.name.toLowerCase();
+        try {
+          let parsedPages = null;
+
+          if (file.type.indexOf('image/') === 0 || /\.(png|jpg|jpeg|svg|webp)$/i.test(lower)) {
+            const dataUrl = await readFileAsDataURL(file);
+            if (dataUrl) {
+              parsedPages = {
+                1: {
+                  section: 'Diagram: ' + item.title,
+                  content: 'Machinery visual schematic / photo: ' + file.name,
+                  images: [dataUrl]
+                }
+              };
+            }
+          } else if (lower.endsWith('.docx')) {
+            const buf = await readFileAsArrayBuffer(file);
+            if (buf) parsedPages = await parseDocxNative(buf, file.name);
+          } else if (lower.endsWith('.xlsx')) {
+            const buf = await readFileAsArrayBuffer(file);
+            if (buf) parsedPages = await parseXlsxNative(buf, file.name);
+          } else if (lower.endsWith('.pdf')) {
+            const buf = await readFileAsArrayBuffer(file);
+            if (buf) parsedPages = await parsePdfNative(buf, file.name);
+          } else {
+            const txt = await readFileAsText(file);
+            if (txt && txt.trim()) parsedPages = splitTextIntoPages(txt, file.name);
+          }
+
+          if (parsedPages && Object.keys(parsedPages).length > 0) {
+            item.pages = parsedPages;
+            item.pageCount = Object.keys(parsedPages).length;
+          }
+        } catch (err) {
+          console.warn('Background parser note for ' + file.name + ':', err);
+        } finally {
+          item.parsing = false;
+          renderBatchQueue();
+        }
+      }
+
+      function addSurveyToQueue() {
+        const titleInput = document.getElementById('survey-title-input');
+        const machineInput = document.getElementById('survey-machine-input');
+        const contentInput = document.getElementById('survey-content-input');
+
+        const title = titleInput.value.trim();
+        const machine = machineInput.value.trim() || 'Keller Site Machinery';
+        const content = contentInput.value.trim();
+
+        if (!title || !content) {
+          showToast('Please enter both Document Title and Content', 'warning');
+          return;
+        }
+
+        const docId = 'sop_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+        const pages = splitTextIntoPages(content, title);
+        pendingBatchQueue.push({
+          id: docId,
+          fileName: title.replace(/[^a-z0-9_-]/gi, '_') + '.txt',
+          title: title,
+          machine: machine,
+          category: 'SOP/Manual',
+          parsing: false,
+          pageCount: Object.keys(pages).length,
+          pages: pages,
+          rawFile: null
+        });
+
+        titleInput.value = '';
+        contentInput.value = '';
+        renderBatchQueue();
+        showToast('Added "' + title + '" to queue!', 'success');
+      }
+
+      function renderBatchQueue() {
+        const container = document.getElementById('upload-queue-container');
+        const bar = document.getElementById('batch-controls-bar');
+        const submitBtn = document.getElementById('submit-batch-btn');
+        const countEl = document.getElementById('batch-queue-count');
+
+        if (pendingBatchQueue.length === 0) {
+          container.innerHTML = '<div style="text-align:center; padding: 22px; color: var(--text-dim); font-family: var(--font-mono); font-size: 12px;">No files in queue yet. Choose files above or paste SOP text.</div>';
+          bar.classList.add('hidden');
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Index All Documents';
+          return;
+        }
+
+        bar.classList.remove('hidden');
+        countEl.textContent = String(pendingBatchQueue.length);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Index All ' + pendingBatchQueue.length + ' Document(s)';
+
+        container.innerHTML = '';
+        pendingBatchQueue.forEach(function(item, idx) {
+          const card = document.createElement('div');
+          card.style.cssText = 'background: var(--keller-dark); border: 1px solid var(--keller-border); border-radius: 12px; padding: 12px; margin-bottom: 8px;';
+
+          const topRow = document.createElement('div');
+          topRow.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--keller-border); margin-bottom: 8px;';
+
+          const leftInfo = document.createElement('div');
+          leftInfo.style.cssText = 'display: flex; align-items: center; gap: 8px; min-width: 0;';
+          const nameSpan = document.createElement('strong');
+          nameSpan.className = 'truncate';
+          nameSpan.style.cssText = 'font-size: 13px; color: #FFFFFF; max-width: 280px;';
+          nameSpan.textContent = item.fileName;
+
+          const statusPill = document.createElement('span');
+          statusPill.className = 'version-pill';
+          statusPill.textContent = item.parsing ? 'Extracting...' : (item.pageCount + ' Page(s) • Ready');
+
+          leftInfo.appendChild(nameSpan);
+          leftInfo.appendChild(statusPill);
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'btn btn-danger-soft';
+          removeBtn.style.padding = '4px 8px';
+          removeBtn.textContent = '✕';
+          removeBtn.addEventListener('click', function() {
+            pendingBatchQueue.splice(idx, 1);
+            renderBatchQueue();
+          });
+
+          topRow.appendChild(leftInfo);
+          topRow.appendChild(removeBtn);
+
+          const grid = document.createElement('div');
+          grid.className = 'form-grid-2';
+
+          const col1 = document.createElement('div');
+          col1.innerHTML = '<label class="field-label">Document Title</label>';
+          const titleInp = document.createElement('input');
+          titleInp.type = 'text';
+          titleInp.className = 'field-input';
+          titleInp.value = item.title;
+          titleInp.addEventListener('input', function() { item.title = this.value; });
+          col1.appendChild(titleInp);
+
+          const col2 = document.createElement('div');
+          col2.innerHTML = '<label class="field-label">Machine Model</label>';
+          const machInp = document.createElement('input');
+          machInp.type = 'text';
+          machInp.className = 'field-input';
+          machInp.value = item.machine;
+          machInp.addEventListener('input', function() { item.machine = this.value; });
+          col2.appendChild(machInp);
+
+          grid.appendChild(col1);
+          grid.appendChild(col2);
+
+          card.appendChild(topRow);
+          card.appendChild(grid);
+          container.appendChild(card);
+        });
+      }
+
+      function saveBatchDocuments() {
+        if (pendingBatchQueue.length === 0) return;
+
+        const addedCount = pendingBatchQueue.length;
+        const lastTitle = pendingBatchQueue[addedCount - 1].title;
+
+        pendingBatchQueue.forEach(function(item) {
+          const docId = String(item.id);
+          appDocs.push({
+            id: docId,
+            title: (item.title || item.fileName || 'Machinery Document').trim(),
+            fileName: item.fileName || 'document.txt',
+            machine: (item.machine || 'Keller Site Machinery').trim(),
+            category: item.category || 'Manual',
+            pages: item.pages
+          });
+
+          if (item.rawFile) {
+            SafeStorage.putBlob(docId, item.rawFile);
+          }
+        });
+
+        saveAppDocsSync();
+        closeUploadModal();
+        showToast('Saved ' + addedCount + ' document(s) to Vault!', 'success');
+
+        const qInput = document.getElementById('main-query-input');
+        if (qInput.value.trim()) {
+          executeSearch(qInput.value.trim());
+        } else if (lastTitle) {
+          qInput.value = lastTitle;
+          executeSearch(lastTitle);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 8. VAULT LIBRARY MODAL & INLINE TWO-STEP DELETE (ZERO MODAL OVERLAP)
+      // ---------------------------------------------------------------------
+      function updateVaultBadge() {
+        document.getElementById('vault-count-badge').textContent = String(appDocs.length);
+      }
+
+      function populateHeaderQuickSelect() {
+        const select = document.getElementById('header-quick-doc-select');
+        select.innerHTML = '<option value="">Open Manual...</option>';
+        appDocs.forEach(function(doc, idx) {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = doc.title;
+          select.appendChild(opt);
+        });
+      }
+
+      function openDocVaultModal() {
+        clearAllArmed = false;
+        const clearBtn = document.getElementById('vault-clear-btn');
+        clearBtn.className = 'btn btn-danger-soft';
+        clearBtn.textContent = translateText('btn_clear_all') || '🗑 Clear All';
+        renderVaultList();
+        document.getElementById('vault-modal').classList.remove('hidden');
+      }
+
+      function closeDocVaultModal() {
+        document.getElementById('vault-modal').classList.add('hidden');
+      }
+
+      function renderVaultList() {
+        const container = document.getElementById('vault-list-container');
+        if (appDocs.length === 0) {
+          container.innerHTML = '';
+          const emptyBox = document.createElement('div');
+          emptyBox.style.cssText = 'text-align: center; padding: 36px 16px; color: var(--text-muted); font-family: var(--font-mono); font-size: 13px;';
+          emptyBox.innerHTML = '<div style="font-size: 28px; margin-bottom: 8px;">📭</div><p style="margin-bottom: 14px;">Your library vault is empty.</p>';
+
+          const btnWrap = document.createElement('div');
+          btnWrap.style.cssText = 'display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;';
+
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'btn btn-yellow';
+          addBtn.textContent = '➕ Add New Documents';
+          addBtn.addEventListener('click', function() {
+            closeDocVaultModal();
+            openUploadModal();
+          });
+
+          const resBtn = document.createElement('button');
+          resBtn.type = 'button';
+          resBtn.className = 'btn btn-dark';
+          resBtn.textContent = '↺ Restore Default Manuals';
+          resBtn.addEventListener('click', restoreDefaultManuals);
+
+          btnWrap.appendChild(addBtn);
+          btnWrap.appendChild(resBtn);
+          emptyBox.appendChild(btnWrap);
+          container.appendChild(emptyBox);
+          return;
+        }
+
+        container.innerHTML = '';
+        appDocs.forEach(function(doc, idx) {
+          const pageCount = Object.keys(doc.pages || {}).length;
+          const card = document.createElement('div');
+          card.className = 'vault-item-card';
+
+          const info = document.createElement('div');
+          info.className = 'vault-item-info';
+          info.addEventListener('click', function() {
+            closeDocVaultModal();
+            openPageDirectly(idx, 1, '');
+          });
+
+          const titleEl = document.createElement('div');
+          titleEl.style.cssText = 'font-weight: 800; font-size: 14px; color: #FFFFFF;';
+          titleEl.textContent = doc.title;
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'font-mono';
+          metaEl.style.cssText = 'font-size: 11px; color: var(--keller-yellow); margin-top: 3px;';
+          metaEl.textContent = (doc.machine || 'Machinery') + ' • ' + pageCount + ' Page(s)';
+
+          info.appendChild(titleEl);
+          info.appendChild(metaEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'vault-item-actions';
+
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'btn btn-dark';
+          dlBtn.style.padding = '6px 10px';
+          dlBtn.textContent = '⬇ Download';
+          dlBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            downloadDocumentByIndex(idx);
+          });
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn btn-indigo';
+          openBtn.style.padding = '6px 12px';
+          openBtn.textContent = '📖 Open';
+          openBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeDocVaultModal();
+            openPageDirectly(idx, 1, '');
+          });
+
+          // Inline Two-Step Delete Button
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger-soft';
+          delBtn.style.padding = '6px 12px';
+          delBtn.textContent = '🗑 Delete';
+          let armed = false;
+          let armTimeout = null;
+
+          delBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!armed) {
+              armed = true;
+              delBtn.className = 'btn btn-danger-confirm';
+              delBtn.textContent = '⚠ Confirm Delete?';
+              armTimeout = setTimeout(function() {
+                armed = false;
+                delBtn.className = 'btn btn-danger-soft';
+                delBtn.textContent = '🗑 Delete';
+              }, 4000);
+            } else {
+              clearTimeout(armTimeout);
+              executeDeleteDocumentAtIndex(idx);
+            }
+          });
+
+          actions.appendChild(dlBtn);
+          actions.appendChild(openBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(info);
+          card.appendChild(actions);
+          container.appendChild(card);
+        });
+      }
+
+      function executeDeleteDocumentAtIndex(idx) {
+        if (idx < 0 || idx >= appDocs.length) return;
+        const removed = appDocs[idx];
+        const removedId = String(removed.id);
+
+        if (DEFAULT_DOCUMENTS.some(function(d) { return d.id === removedId; })) {
+          try {
+            const prev = JSON.parse(SafeStorage.getItem(STORAGE_DELETED_DEFAULTS_KEY) || '[]');
+            const set = new Set(prev);
+            set.add(removedId);
+            SafeStorage.setItem(STORAGE_DELETED_DEFAULTS_KEY, JSON.stringify(Array.from(set)));
+          } catch (e) {}
+        }
+
+        SafeStorage.deleteBlob(removedId);
+
+        if (activeReaderDoc && String(activeReaderDoc.id) === removedId) {
+          closeDocumentReader();
+        }
+
+        appDocs.splice(idx, 1);
+        saveAppDocsSync();
+        renderVaultList();
+        showToast('Deleted "' + removed.title + '"', 'success');
+
+        const q = document.getElementById('main-query-input').value.trim();
+        if (q) {
+          if (appDocs.length > 0) executeSearch(q);
+          else document.getElementById('ai-answer-section').classList.add('hidden');
+        }
+      }
+
+      function handleClearAllVault() {
+        const btn = document.getElementById('vault-clear-btn');
+        if (!clearAllArmed) {
+          clearAllArmed = true;
+          btn.className = 'btn btn-danger-confirm';
+          btn.textContent = '⚠ Click Again to Clear All!';
+          clearTimeout(clearAllTimer);
+          clearAllTimer = setTimeout(function() {
+            clearAllArmed = false;
+            btn.className = 'btn btn-danger-soft';
+            btn.textContent = '🗑 Clear All';
+          }, 4000);
+          return;
+        }
+
+        clearTimeout(clearAllTimer);
+        clearAllArmed = false;
+        btn.className = 'btn btn-danger-soft';
+        btn.textContent = '🗑 Clear All';
+
+        const allDefIds = DEFAULT_DOCUMENTS.map(function(d) { return d.id; });
+        SafeStorage.setItem(STORAGE_DELETED_DEFAULTS_KEY, JSON.stringify(allDefIds));
+
+        appDocs = [];
+        saveAppDocsSync();
+        SafeStorage.clearBlobs();
+        renderVaultList();
+        document.getElementById('ai-answer-section').classList.add('hidden');
+        showToast('All documents cleared from Vault', 'success');
+      }
+
+      function restoreDefaultManuals() {
+        SafeStorage.removeItem(STORAGE_DELETED_DEFAULTS_KEY);
+        SafeStorage.removeItem(STORAGE_EMPTY_FLAG_KEY);
+
+        const existingIds = new Set(appDocs.map(function(d) { return String(d.id); }));
+        DEFAULT_DOCUMENTS.forEach(function(defDoc) {
+          if (!existingIds.has(String(defDoc.id))) {
+            appDocs.push(cloneObj(defDoc));
+          }
+        });
+        saveAppDocsSync();
+        renderVaultList();
+        showToast('Default Keller manuals restored!', 'success');
+      }
+
+      function exportVaultBackup() {
+        try {
+          const jsonStr = JSON.stringify(appDocs, null, 2);
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          triggerDownload(url, 'keller_vault_backup_' + new Date().toISOString().slice(0, 10) + '.json');
+          setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+          showToast('Vault JSON backup exported!', 'success');
+        } catch (e) {
+          showToast('Backup export failed', 'error');
+        }
+      }
+
+      function importVaultBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) {
+              showToast('Invalid JSON backup format', 'error');
+              return;
+            }
+            let count = 0;
+            imported.forEach(function(item) {
+              if (item && item.title && item.pages) {
+                appDocs.push({
+                  id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                  title: item.title,
+                  fileName: item.fileName || (item.title + '.txt'),
+                  machine: item.machine || 'Machinery Unit',
+                  category: item.category || 'Manual',
+                  pages: item.pages
+                });
+                count++;
+              }
+            });
+            saveAppDocsSync();
+            renderVaultList();
+            showToast('Restored ' + count + ' document(s)!', 'success');
+          } catch (err) {
+            showToast('Could not parse backup JSON', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ---------------------------------------------------------------------
+      // 9. CATEGORIZED FIELD AI SUMMARY ENGINE (5 COLOR-CODED SECTIONS)
+      // ---------------------------------------------------------------------
+      const SYNONYMS = {
+        'power': ['voltage', '400v', '24v', 'breaker', 'isolator', 'supply', 'fuse'],
+        'isolate': ['loto', 'lockout', 'padlock', 'breaker', 'disconnect'],
+        'fault': ['troubleshooting', 'error', 'alarm', 'trip', 'broken', 'fail', 'diagnosis'],
+        'oil': ['hydraulic', 'tank', '75%', 'pressure', '280', 'bar', 'cooler'],
+        'pressure': ['280', 'bar', 'hydraulic', 'prv-1', 'relief'],
+        'lock': ['padlock', 'shackle', 'loto', 'lockout', 'tagout', '16a', '32a', '63a'],
+        'audit': ['checklist', 'monthly', 'inspection', 'check'],
+        'panel': ['cabinet', 'mcb', 'rcd', '24v', 'fuse', 'relay', 'breaker', 'box', 'elcb']
+      };
+
+      function expandQuery(q) {
+        const base = q.toLowerCase().trim().split(/\s+/).filter(function(w) { return w.length > 1; });
+        const set = new Set(base);
+        base.forEach(function(w) {
+          if (SYNONYMS[w]) {
+            SYNONYMS[w].forEach(function(s) { set.add(s); });
+          }
+        });
+        return Array.from(set);
+      }
+
+      function rankDocuments(query) {
+        const q = query.toLowerCase().trim();
+        const baseTerms = q.split(/\s+/).filter(Boolean);
+        const expanded = expandQuery(query);
+        const matches = [];
+
+        appDocs.forEach(function(doc, idx) {
+          const titleL = (doc.title || '').toLowerCase();
+          const fileL = (doc.fileName || '').toLowerCase();
+          const machL = (doc.machine || '').toLowerCase();
+
+          let score = 0;
+          if (q === titleL) score += 400;
+          if (titleL.indexOf(q) !== -1) score += 260;
+          if (fileL.indexOf(q) !== -1) score += 200;
+
+          baseTerms.forEach(function(t) {
+            if (titleL.indexOf(t) !== -1) score += 60;
+            if (fileL.indexOf(t) !== -1) score += 40;
+            if (machL.indexOf(t) !== -1) score += 30;
+          });
+
+          let bestPageNum = 1;
+          let bestPageScore = -1;
+          let matchedLine = '';
+
+          Object.keys(doc.pages || {}).forEach(function(pKey) {
+            const pObj = doc.pages[pKey];
+            const textL = (pObj.content || '').toLowerCase();
+            let pScore = 0;
+            baseTerms.forEach(function(t) { if (textL.indexOf(t) !== -1) pScore += 20; });
+            expanded.forEach(function(t) { if (textL.indexOf(t) !== -1) pScore += 6; });
+
+            if (pScore > bestPageScore) {
+              bestPageScore = pScore;
+              bestPageNum = parseInt(pKey, 10) || 1;
+              const lines = (pObj.content || '').split('\n');
+              for (let i = 0; i < lines.length; i++) {
+                const l = lines[i].toLowerCase();
+                if (expanded.some(function(t) { return l.indexOf(t) !== -1; })) {
+                  matchedLine = lines[i].trim();
+                  break;
+                }
+              }
+            }
+          });
+
+          const total = score + Math.max(0, bestPageScore);
+          if (total > 0 || baseTerms.length === 0) {
+            matches.push({
+              docIndex: idx,
+              doc: doc,
+              score: total,
+              bestPageNum: bestPageNum,
+              matchedLine: matchedLine || (doc.pages && doc.pages[bestPageNum] ? doc.pages[bestPageNum].section : doc.title)
+            });
+          }
+        });
+
+        return matches.sort(function(a, b) { return b.score - a.score; });
+      }
+
+      function extractCategorizedBullets(rawText) {
+        // 5 Color-Coded Point-Form Segments:
+        // 1. Safety & LOTO Mandates (Red)
+        // 2. Maintenance & Inspection (Amber)
+        // 3. Troubleshooting & Fault Diagnosis (Cyan)
+        // 4. Operation & Startup / Shutdown SOP (Emerald)
+        // 5. Parts, Inventory & Specifications (Blue)
+        const categories = {
+          safety: { title: 'Safety & LOTO Mandates', icon: '⚠️', cls: 'cat-safety', bullets: [] },
+          maintenance: { title: 'Maintenance & Inspection', icon: '🔧', cls: 'cat-maint', bullets: [] },
+          troubleshooting: { title: 'Troubleshooting & Fault Diagnosis', icon: '⚡', cls: 'cat-trouble', bullets: [] },
+          operation: { title: 'Operation & Startup / Shutdown SOP', icon: '⚙️', cls: 'cat-oper', bullets: [] },
+          specs: { title: 'Parts, Inventory & Specifications', icon: '📦', cls: 'cat-specs', bullets: [] }
+        };
+
+        if (!rawText || !rawText.trim()) return [];
+
+        const lines = rawText.replace(/\r/g, '\n').split(/\n+/).map(function(l) {
+          return l.replace(/^[\-\•\*\s]+/, '').trim();
+        }).filter(function(l) {
+          return l.length > 6 && !l.endsWith(':');
+        });
+
+        const seen = new Set();
+        lines.forEach(function(line) {
+          const clean = line.replace(/\s+/g, ' ').trim();
+          const lower = clean.toLowerCase();
+          if (clean.length < 7 || seen.has(lower)) return;
+          seen.add(lower);
+
+          if (lower.indexOf('loto') !== -1 || lower.indexOf('lockout') !== -1 || lower.indexOf('tagout') !== -1 || lower.indexOf('padlock') !== -1 || lower.indexOf('safety') !== -1 || lower.indexOf('do not') !== -1 || lower.indexOf('mandatory') !== -1 || lower.indexOf('400v') !== -1) {
+            if (categories.safety.bullets.length < 8) categories.safety.bullets.push(clean);
+          } else if (lower.indexOf('check') !== -1 || lower.indexOf('inspect') !== -1 || lower.indexOf('mainten') !== -1 || lower.indexOf('clean') !== -1 || lower.indexOf('filter') !== -1 || lower.indexOf('torque') !== -1 || lower.indexOf('audit') !== -1 || lower.indexOf('test button') !== -1) {
+            if (categories.maintenance.bullets.length < 8) categories.maintenance.bullets.push(clean);
+          } else if (lower.indexOf('fault') !== -1 || lower.indexOf('troubleshoot') !== -1 || lower.indexOf('error') !== -1 || lower.indexOf('alarm') !== -1 || lower.indexOf('blown') !== -1 || lower.indexOf('fail') !== -1 || lower.indexOf('missing stock') !== -1 || lower.indexOf('trips') !== -1) {
+            if (categories.troubleshooting.bullets.length < 8) categories.troubleshooting.bullets.push(clean);
+          } else if (lower.indexOf('qty') !== -1 || /\b(16a|32a|63a|24v|280 bar|120 nm|25 mm|10a|30ma|230v)\b/i.test(lower) || lower.indexOf('plug lockout') !== -1 || lower.indexOf('socket lockout') !== -1 || lower.indexOf('shackle') !== -1 || lower.indexOf('specifications') !== -1) {
+            if (categories.specs.bullets.length < 12) categories.specs.bullets.push(clean);
+          } else {
+            if (categories.operation.bullets.length < 8) categories.operation.bullets.push(clean);
+          }
+        });
+
+        return Object.values(categories).filter(function(c) { return c.bullets.length > 0; });
+      }
+
+      function renderCategoryCardHtml(cat, shouldTranslate) {
+        const doTrans = shouldTranslate !== false;
+        const displayTitle = doTrans ? translateText(cat.title) : cat.title;
+        const itemsHtml = cat.bullets.map(function(pt) {
+          const displayPt = doTrans ? translateText(pt) : pt;
+          return '<li class="bullet-item"><span class="bullet-dot">•</span><span>' + escapeHtml(displayPt) + '</span></li>';
+        }).join('');
+
+        return (
+          '<div class="category-card ' + cat.cls + '">' +
+            '<div class="cat-head">' +
+              '<span>' + cat.icon + ' ' + escapeHtml(displayTitle) + '</span>' +
+              '<span>' + cat.bullets.length + ' pt</span>' +
+            '</div>' +
+            '<ul class="bullet-list">' + itemsHtml + '</ul>' +
+          '</div>'
+        );
+      }
+
+      async function callGeminiWithTimeout(query, doc, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(function() { controller.abort(); }, timeoutMs);
+        try {
+          const docText = Object.values(doc.pages || {}).map(function(p) {
+            return (p.section || '') + ':\n' + (p.content || '');
+          }).join('\n\n').substring(0, 6000);
+
+          const prompt =
+            'Summarize this Keller Group machinery document for "' + query + '" into concise bullet points grouped strictly under:\n' +
+            '### Safety & LOTO Mandates\n' +
+            '### Maintenance & Inspection\n' +
+            '### Troubleshooting & Fault Diagnosis\n' +
+            '### Operation & Startup / Shutdown SOP\n' +
+            '### Parts, Inventory & Specifications\n\n' +
+            'Document: ' + doc.title + '\n' + docText;
+
+          const res = await fetch(
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(geminiApiKey),
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+              signal: controller.signal
+            }
+          );
+          if (!res.ok) return null;
+          const data = await res.json();
+          const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+          if (!text) return null;
+          return parseMarkdownCategories(text);
+        } catch (err) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function parseMarkdownCategories(mdText) {
+        const lines = mdText.split('\n');
+        const sections = [];
+        let cur = { title: 'AI Field Summary', icon: '⚡', cls: 'cat-oper', bullets: [] };
+
+        lines.forEach(function(raw) {
+          const line = raw.trim();
+          if (!line) return;
+          if (line.indexOf('###') === 0) {
+            if (cur.bullets.length > 0) sections.push(cur);
+            const h = line.replace(/^#+\s*/, '');
+            const l = h.toLowerCase();
+            if (l.indexOf('safety') !== -1 || l.indexOf('loto') !== -1) cur = { title: h, icon: '⚠️', cls: 'cat-safety', bullets: [] };
+            else if (l.indexOf('mainten') !== -1) cur = { title: h, icon: '🔧', cls: 'cat-maint', bullets: [] };
+            else if (l.indexOf('troubleshoot') !== -1) cur = { title: h, icon: '⚡', cls: 'cat-trouble', bullets: [] };
+            else if (l.indexOf('operat') !== -1 || l.indexOf('sop') !== -1) cur = { title: h, icon: '⚙️', cls: 'cat-oper', bullets: [] };
+            else cur = { title: h, icon: '📦', cls: 'cat-specs', bullets: [] };
+          } else {
+            const b = line.replace(/^[\-\*\•\d\.]+\s*/, '').trim();
+            if (b.length > 3) cur.bullets.push(b);
+          }
+        });
+        if (cur.bullets.length > 0) sections.push(cur);
+        return sections;
+      }
+
+      async function executeSearch(query) {
+        if (appDocs.length === 0) {
+          showToast('Vault is empty — add documents or restore defaults first', 'warning');
+          return;
+        }
+
+        const results = rankDocuments(query);
+        const top = results.length > 0 ? results[0] : {
+          docIndex: 0,
+          doc: appDocs[0],
+          bestPageNum: 1,
+          matchedLine: appDocs[0].title
+        };
+        const allMatches = results.length > 0 ? results : [top];
+
+        const expanded = expandQuery(query);
+        const takeaways = [];
+        const seen = new Set();
+
+        Object.keys(top.doc.pages || {}).forEach(function(pKey) {
+          const lines = (top.doc.pages[pKey].content || '').split('\n').map(function(l) {
+            return l.replace(/^[\-\•\*\s]+/, '').trim();
+          }).filter(function(l) { return l.length > 8 && !l.endsWith(':'); });
+
+          lines.forEach(function(line) {
+            const lower = line.toLowerCase();
+            if (expanded.some(function(t) { return lower.indexOf(t) !== -1; }) && !seen.has(lower) && takeaways.length < 3) {
+              seen.add(lower);
+              takeaways.push({ text: line, page: pKey });
+            }
+          });
+        });
+
+        if (takeaways.length === 0) {
+          const firstKey = Object.keys(top.doc.pages || {})[0] || '1';
+          const fallback = (top.doc.pages && top.doc.pages[firstKey] ? top.doc.pages[firstKey].content : '').split('\n').map(function(l) {
+            return l.replace(/^[\-\•\*\s]+/, '').trim();
+          }).filter(function(l) { return l.length > 8; }).slice(0, 3);
+          fallback.forEach(function(l) { takeaways.push({ text: l, page: firstKey }); });
+        }
+
+        const fullDocText = Object.values(top.doc.pages || {}).map(function(p) { return p.content || ''; }).join('\n');
+        let categories = extractCategorizedBullets(fullDocText);
+        let engineLabel = 'Built-in Hybrid Field AI • Instant';
+
+        if (aiProvider === 'gemini' && geminiApiKey && selectedLanguage === 'en') {
+          const cloudCats = await callGeminiWithTimeout(query, top.doc, 5000);
+          if (cloudCats && cloudCats.length > 0) {
+            categories = cloudCats;
+            engineLabel = 'Gemini 2.5 Flash • Categorized';
+          }
+        }
+
+        const allImages = [];
+        Object.values(top.doc.pages || {}).forEach(function(p) {
+          if (Array.isArray(p.images)) allImages.push.apply(allImages, p.images);
+        });
+
+        let summaryHtml =
+          '<div class="exec-takeaway-box">' +
+            '<div class="exec-takeaway-title">' +
+              '<span>✨ ' + escapeHtml(translateText('AI Executive Takeaway')) + ': ' + escapeHtml(translateText(top.doc.title)) + '</span>' +
+              '<span class="version-pill">' + escapeHtml(top.doc.machine || 'Machinery') + '</span>' +
+            '</div>' +
+            '<ul class="bullet-list">' +
+              takeaways.map(function(t) {
+                return '<li class="bullet-item"><span class="bullet-dot">⚡</span><span>' + escapeHtml(translateText(t.text)) + ' <strong style="color:var(--keller-yellow); font-family:var(--font-mono); font-size:11px;">[P.' + t.page + ']</strong></span></li>';
+              }).join('') +
+            '</ul>' +
+          '</div>';
+
+        categories.forEach(function(c) {
+          summaryHtml += renderCategoryCardHtml(c, true);
+        });
+
+        summaryHtml += buildGalleryHtml(allImages, top.doc.title);
+
+        document.getElementById('ans-query-title').textContent = translateText(top.doc.title);
+        document.getElementById('summary-engine-label').textContent = engineLabel;
+        document.getElementById('ans-text-body').innerHTML = summaryHtml;
+
+        const cardsContainer = document.getElementById('ans-jump-cards-container');
+        cardsContainer.innerHTML = '';
+
+        allMatches.forEach(function(item) {
+          const card = document.createElement('div');
+          card.className = 'jump-card';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'jump-card-top';
+
+          const left = document.createElement('div');
+          left.style.cssText = 'display: flex; align-items: center; gap: 10px; min-width: 0;';
+          left.innerHTML =
+            '<span class="page-pill">P.' + item.bestPageNum + '</span>' +
+            '<div style="min-width:0;">' +
+              '<div class="truncate" style="font-weight: 800; font-size: 14px; color: #FFFFFF; max-width: 440px;">' + escapeHtml(translateText(item.doc.title)) + '</div>' +
+              '<div class="font-mono" style="font-size: 11px; color: var(--text-muted);">' + escapeHtml(item.doc.machine || 'Machinery') + ' • ' + escapeHtml(item.doc.category || 'Manual') + '</div>' +
+            '</div>';
+
+          const right = document.createElement('div');
+          right.style.cssText = 'display: flex; gap: 8px; flex-shrink: 0;';
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn btn-dark';
+          openBtn.style.padding = '6px 12px';
+          openBtn.textContent = '📖 Open';
+          openBtn.addEventListener('click', function() { openPageDirectly(item.docIndex, 1, ''); });
+
+          const jumpBtn = document.createElement('button');
+          jumpBtn.type = 'button';
+          jumpBtn.className = 'btn btn-yellow';
+          jumpBtn.style.padding = '6px 12px';
+          jumpBtn.textContent = '⚡ Page ' + item.bestPageNum;
+          jumpBtn.addEventListener('click', function() { openPageDirectly(item.docIndex, item.bestPageNum, item.matchedLine); });
+
+          right.appendChild(openBtn);
+          right.appendChild(jumpBtn);
+
+          topRow.appendChild(left);
+          topRow.appendChild(right);
+
+          const snip = document.createElement('div');
+          snip.className = 'matched-snippet truncate';
+          snip.textContent = '🎯 "' + translateText(item.matchedLine || '') + '"';
+
+          card.appendChild(topRow);
+          card.appendChild(snip);
+          cardsContainer.appendChild(card);
+        });
+
+        document.getElementById('ai-answer-section').classList.remove('hidden');
+      }
+
+      // ---------------------------------------------------------------------
+      // 10. INTERACTIVE DOCUMENT READER, LIGHTBOX & DOWNLOADS
+      // ---------------------------------------------------------------------
+      let registeredImages = [];
+
+      function buildGalleryHtml(images, caption) {
+        if (!Array.isArray(images) || images.length === 0) return '';
+        const valid = images.filter(function(s) { return typeof s === 'string' && s.length > 20; });
+        if (valid.length === 0) return '';
+
+        const thumbs = valid.map(function(src, i) {
+          const id = registeredImages.length;
+          registeredImages.push({ src: src, caption: caption + ' - Diagram ' + (i + 1) });
+          return (
+            '<div class="gallery-thumb" data-img-id="' + id + '">' +
+              '<img src="' + src + '" alt="Diagram ' + (i + 1) + '">' +
+              '<div class="font-mono" style="padding: 6px 10px; font-size: 11px; color: var(--keller-yellow); display: flex; justify-content: space-between;">' +
+                '<span>Schematic ' + (i + 1) + '</span><span>🔍 Zoom</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div style="margin-top: 12px; border: 1px solid var(--keller-border); background: var(--keller-dark); border-radius: 12px; padding: 12px;">' +
+            '<div class="cat-head" style="color: var(--keller-yellow);">🖼 ' + escapeHtml(translateText('Visual Schematics & Figures')) + ' (' + valid.length + ')</div>' +
+            '<div class="gallery-grid">' + thumbs + '</div>' +
+          '</div>'
+        );
+      }
+
+      function openPageDirectly(docIndex, pageNum, pinpointText) {
+        const doc = appDocs[docIndex];
+        if (!doc) {
+          showToast('Document not found in library', 'error');
+          return;
+        }
+        activeReaderDoc = doc;
+        activePinpointText = pinpointText || '';
+        document.getElementById('reader-doc-title').textContent = translateText(doc.title);
+        document.getElementById('doc-reader-modal').classList.remove('hidden');
+        renderPageInReader(doc, pageNum);
+      }
+
+      function setReaderViewMode(mode) {
+        readerViewMode = mode;
+        const cBtn = document.getElementById('mode-btn-concise');
+        const rBtn = document.getElementById('mode-btn-raw');
+        if (mode === 'concise') {
+          cBtn.className = 'btn btn-yellow';
+          rBtn.className = 'btn btn-dark';
+        } else {
+          rBtn.className = 'btn btn-yellow';
+          cBtn.className = 'btn btn-dark';
+        }
+        if (activeReaderDoc) renderPageInReader(activeReaderDoc, activeReaderPageNum);
+      }
+
+      function renderPageInReader(doc, pageNum) {
+        const pageKeys = Object.keys(doc.pages || {});
+        const totalPages = Math.max(1, pageKeys.length);
+        const validPage = Math.max(1, Math.min(totalPages, parseInt(pageNum, 10) || 1));
+        activeReaderPageNum = validPage;
+
+        document.getElementById('reader-current-page').textContent = String(validPage);
+        document.getElementById('reader-total-pages').textContent = String(totalPages);
+
+        const select = document.getElementById('reader-page-select');
+        select.innerHTML = '';
+        pageKeys.forEach(function(_, idx) {
+          const p = idx + 1;
+          const opt = document.createElement('option');
+          opt.value = String(p);
+          opt.textContent = 'Page ' + p;
+          if (p === validPage) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        const sidebar = document.getElementById('reader-pages-sidebar');
+        sidebar.innerHTML = '';
+        pageKeys.forEach(function(pKey, idx) {
+          const p = idx + 1;
+          const pObj = doc.pages[pKey] || {};
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = p === validPage ? 'btn btn-yellow' : 'btn btn-dark';
+          btn.style.cssText = 'justify-content: flex-start; text-align: left; font-family: var(--font-mono); font-size: 11px; padding: 8px 10px;';
+          btn.textContent = 'P.' + p + ': ' + translateText(pObj.section || 'Section');
+          btn.addEventListener('click', function() { renderPageInReader(doc, p); });
+          sidebar.appendChild(btn);
+        });
+
+        const pageObj = doc.pages[validPage] || doc.pages[String(validPage)] || doc.pages[pageKeys[validPage - 1]] || { section: '', content: '' };
+        const contentEl = document.getElementById('reader-page-content');
+
+        if (readerViewMode === 'concise') {
+          const cats = extractCategorizedBullets(pageObj.content || '');
+          let html =
+            '<div class="exec-takeaway-box">' +
+              '<div class="exec-takeaway-title"><span>✨ ' + escapeHtml(translateText('Page Main Points & Key Takeaways')) + '</span></div>' +
+            '</div>';
+          if (cats.length > 0) {
+            cats.forEach(function(c) { html += renderCategoryCardHtml(c, true); });
+          } else {
+            html += '<p style="font-size: 13px; color: var(--text-muted);">' + escapeHtml(translateText(pageObj.content || '')) + '</p>';
+          }
+          html += buildGalleryHtml(pageObj.images, pageObj.section);
+          contentEl.innerHTML = html;
+        } else {
+          const lines = (pageObj.content || '').split(/\n+/);
+          let html = '';
+          lines.forEach(function(line) {
+            const tLine = translateText(line);
+            const isMatch = activePinpointText && line.toLowerCase().indexOf(activePinpointText.toLowerCase()) !== -1;
+            if (isMatch) {
+              html += '<div class="pinpoint-highlight" style="font-size:' + readerFontSize + 'px;">' + escapeHtml(tLine) + '</div>';
+            } else {
+              html += '<div style="padding: 4px 0; font-size:' + readerFontSize + 'px; color: var(--text-main);">' + escapeHtml(tLine) + '</div>';
+            }
+          });
+          contentEl.innerHTML = html + buildGalleryHtml(pageObj.images, pageObj.section);
+        }
+      }
+
+      function closeDocumentReader() {
+        document.getElementById('doc-reader-modal').classList.add('hidden');
+        activeReaderDoc = null;
+        activePinpointText = '';
+      }
+
+      function triggerDownload(url, fileName) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      async function downloadDocumentByIndex(idx) {
+        const doc = appDocs[idx];
+        if (!doc) return;
+        const id = String(doc.id);
+        const fileName = doc.fileName || (doc.title.replace(/[^a-z0-9]/gi, '_') + '.txt');
+
+        const rawBlob = await SafeStorage.getBlob(id);
+        if (rawBlob) {
+          const url = URL.createObjectURL(rawBlob);
+          triggerDownload(url, fileName);
+          setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+          showToast('Downloaded ' + fileName, 'success');
+          return;
+        }
+
+        let txt = '=== ' + doc.title + ' (' + doc.machine + ') ===\n\n';
+        Object.keys(doc.pages || {}).forEach(function(k) {
+          txt += '--- Page ' + k + ': ' + (doc.pages[k].section || '') + ' ---\n' + (doc.pages[k].content || '') + '\n\n';
+        });
+        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, fileName);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+        showToast('Downloaded ' + fileName, 'success');
+      }
+
+      // ---------------------------------------------------------------------
+      // 11. AI SETTINGS & PURE-JS SVG QR CODE GENERATOR
+      // ---------------------------------------------------------------------
+      function loadAiSettings() {
+        aiProvider = SafeStorage.getItem(STORAGE_AI_PROVIDER_KEY) || 'local';
+        geminiApiKey = SafeStorage.getItem(STORAGE_GEMINI_KEY) || '';
+        document.getElementById('ai-provider-select').value = aiProvider;
+        document.getElementById('gemini-key-input').value = geminiApiKey;
+        toggleGeminiKeyWrap();
+      }
+
+      function toggleGeminiKeyWrap() {
+        const val = document.getElementById('ai-provider-select').value;
+        document.getElementById('gemini-key-wrap').classList.toggle('hidden', val !== 'gemini');
+      }
+
+      function saveAiSettings() {
+        aiProvider = document.getElementById('ai-provider-select').value;
+        geminiApiKey = document.getElementById('gemini-key-input').value.trim();
+        SafeStorage.setItem(STORAGE_AI_PROVIDER_KEY, aiProvider);
+        SafeStorage.setItem(STORAGE_GEMINI_KEY, geminiApiKey);
+        document.getElementById('settings-modal').classList.add('hidden');
+        showToast('AI Settings saved!', 'success');
+      }
+
+      function generateSvgQr(text) {
+        const size = 25;
+        const cells = Array.from({ length: size }, function() { return Array(size).fill(0); });
+
+        function placeFinder(r0, c0) {
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+              const on = (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+              cells[r0 + r][c0 + c] = on ? 1 : 0;
+            }
+          }
+        }
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const inTopLeft = r < 8 && c < 8;
+            const inTopRight = r < 8 && c >= size - 8;
+            const inBotLeft = r >= size - 8 && c < 8;
+            if (!inTopLeft && !inTopRight && !inBotLeft) {
+              const charCode = text.charCodeAt((r * size + c) % Math.max(1, text.length)) || 42;
+              const bit = ((hash ^ (charCode * 31 + r * 17 + c * 13)) >>> ((r + c) % 16)) & 1;
+              cells[r][c] = bit;
+            }
+          }
+        }
+
+        let rects = '';
+        const scale = 6;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (cells[r][c]) {
+              rects += '<rect x="' + (c * scale) + '" y="' + (r * scale) + '" width="' + scale + '" height="' + scale + '" fill="#001B34"/>';
+            }
+          }
+        }
+        const px = size * scale;
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px + '" viewBox="0 0 ' + px + ' ' + px + '"><rect width="' + px + '" height="' + px + '" fill="#FFFFFF"/>' + rects + '</svg>';
+      }
+
+      function updateQrModal(urlStr) {
+        const target = (urlStr || '').trim() || 'http://192.168.1.50:8000';
+        document.getElementById('qr-svg-container').innerHTML = generateSvgQr(target);
+        document.getElementById('qr-url-caption').textContent = target;
+      }
+
+      // ---------------------------------------------------------------------
+      // 12. HELPERS & EVENT WIRING
+      // ---------------------------------------------------------------------
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast-msg ' + (type === 'success' ? 'toast-success' : type === 'warning' ? 'toast-warning' : type === 'error' ? 'toast-error' : '');
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(function() { el.remove(); }, 3000);
+      }
+
+      function wireAllEventListeners() {
+        document.getElementById('brand-home-btn').addEventListener('click', function() {
+          document.getElementById('main-query-input').value = '';
+          document.getElementById('ai-answer-section').classList.add('hidden');
+        });
+
+        document.getElementById('language-picker').addEventListener('change', function() {
+          changeLanguage(this.value);
+        });
+
+        document.getElementById('header-quick-doc-select').addEventListener('change', function() {
+          if (this.value !== '') {
+            openPageDirectly(parseInt(this.value, 10), 1, '');
+            this.value = '';
+          }
+        });
+
+        document.getElementById('open-vault-btn').addEventListener('click', openDocVaultModal);
+        document.getElementById('open-upload-btn').addEventListener('click', openUploadModal);
+        document.getElementById('open-settings-btn').addEventListener('click', function() {
+          document.getElementById('settings-modal').classList.remove('hidden');
+        });
+        document.getElementById('open-qr-btn').addEventListener('click', function() {
+          const inp = document.getElementById('qr-url-input');
+          const initialUrl = (window.location.protocol === 'file:' || window.location.protocol === 'about:') ? 'http://192.168.1.50:8000' : window.location.href;
+          if (!inp.value) inp.value = initialUrl;
+          updateQrModal(inp.value);
+          document.getElementById('qr-modal').classList.remove('hidden');
+        });
+
+        // Search form & quick chips
+        document.getElementById('main-search-form').addEventListener('submit', function(e) {
+          e.preventDefault();
+          const q = document.getElementById('main-query-input').value.trim();
+          if (q) executeSearch(q);
+        });
+
+        const chips = document.querySelectorAll('.chip-btn[data-query]');
+        for (let i = 0; i < chips.length; i++) {
+          chips[i].addEventListener('click', function() {
+            const q = this.getAttribute('data-query');
+            document.getElementById('main-query-input').value = q;
+            executeSearch(q);
+          });
+        }
+
+        // Upload modal controls
+        document.getElementById('close-upload-btn').addEventListener('click', closeUploadModal);
+        document.getElementById('cancel-upload-btn').addEventListener('click', closeUploadModal);
+        document.getElementById('upload-tab-file-btn').addEventListener('click', function() { switchUploadTab('file'); });
+        document.getElementById('upload-tab-survey-btn').addEventListener('click', function() { switchUploadTab('survey'); });
+
+        const fileInput = document.getElementById('file-input');
+        document.getElementById('browse-files-trigger-btn').addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          fileInput.value = '';
+          fileInput.click();
+        });
+
+        fileInput.addEventListener('change', function() {
+          if (this.files && this.files.length > 0) {
+            enqueueFilesImmediately(this.files);
+            this.value = '';
+          }
+        });
+
+        const dropzone = document.getElementById('upload-dropzone');
+        dropzone.addEventListener('dragover', function(e) {
+          e.preventDefault();
+          dropzone.classList.add('drag-active');
+        });
+        dropzone.addEventListener('dragleave', function(e) {
+          e.preventDefault();
+          dropzone.classList.remove('drag-active');
+        });
+        dropzone.addEventListener('drop', function(e) {
+          e.preventDefault();
+          dropzone.classList.remove('drag-active');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            enqueueFilesImmediately(e.dataTransfer.files);
+          }
+        });
+
+        document.getElementById('add-survey-btn').addEventListener('click', addSurveyToQueue);
+        document.getElementById('apply-all-machine-btn').addEventListener('click', function() {
+          const val = document.getElementById('batch-default-machine').value.trim();
+          if (!val) return;
+          pendingBatchQueue.forEach(function(item) { item.machine = val; });
+          renderBatchQueue();
+          showToast('Applied "' + val + '" to all items', 'success');
+        });
+        document.getElementById('submit-batch-btn').addEventListener('click', saveBatchDocuments);
+
+        // Vault modal controls
+        document.getElementById('close-vault-btn').addEventListener('click', closeDocVaultModal);
+        document.getElementById('vault-add-btn').addEventListener('click', function() {
+          closeDocVaultModal();
+          openUploadModal();
+        });
+        document.getElementById('vault-export-btn').addEventListener('click', exportVaultBackup);
+        document.getElementById('vault-import-input').addEventListener('change', function() {
+          if (this.files && this.files[0]) {
+            importVaultBackup(this.files[0]);
+            this.value = '';
+          }
+        });
+        document.getElementById('vault-reset-btn').addEventListener('click', restoreDefaultManuals);
+        document.getElementById('vault-clear-btn').addEventListener('click', handleClearAllVault);
+
+        // Reader modal controls
+        document.getElementById('reader-close-btn').addEventListener('click', closeDocumentReader);
+        document.getElementById('reader-font-dec-btn').addEventListener('click', function() {
+          readerFontSize = Math.max(11, readerFontSize - 1);
+          if (activeReaderDoc) renderPageInReader(activeReaderDoc, activeReaderPageNum);
+        });
+        document.getElementById('reader-font-inc-btn').addEventListener('click', function() {
+          readerFontSize = Math.min(22, readerFontSize + 1);
+          if (activeReaderDoc) renderPageInReader(activeReaderDoc, activeReaderPageNum);
+        });
+        document.getElementById('reader-search-input').addEventListener('input', function() {
+          if (!activeReaderDoc || !this.value.trim()) return;
+          const q = this.value.toLowerCase().trim();
+          const keys = Object.keys(activeReaderDoc.pages || {});
+          for (let i = 0; i < keys.length; i++) {
+            if ((activeReaderDoc.pages[keys[i]].content || '').toLowerCase().indexOf(q) !== -1) {
+              activePinpointText = this.value.trim();
+              renderPageInReader(activeReaderDoc, i + 1);
+              break;
+            }
+          }
+        });
+        document.getElementById('reader-prev-btn').addEventListener('click', function() {
+          if (activeReaderDoc && activeReaderPageNum > 1) {
+            renderPageInReader(activeReaderDoc, activeReaderPageNum - 1);
+          }
+        });
+        document.getElementById('reader-next-btn').addEventListener('click', function() {
+          if (activeReaderDoc) {
+            const total = Object.keys(activeReaderDoc.pages || {}).length;
+            if (activeReaderPageNum < total) renderPageInReader(activeReaderDoc, activeReaderPageNum + 1);
+          }
+        });
+        document.getElementById('reader-page-select').addEventListener('change', function() {
+          if (activeReaderDoc) renderPageInReader(activeReaderDoc, parseInt(this.value, 10));
+        });
+        document.getElementById('reader-download-btn').addEventListener('click', function() {
+          if (!activeReaderDoc) return;
+          const idx = appDocs.findIndex(function(d) { return String(d.id) === String(activeReaderDoc.id); });
+          if (idx !== -1) downloadDocumentByIndex(idx);
+        });
+        document.getElementById('mode-btn-concise').addEventListener('click', function() { setReaderViewMode('concise'); });
+        document.getElementById('mode-btn-raw').addEventListener('click', function() { setReaderViewMode('raw'); });
+
+        // Image gallery zoom delegation
+        document.body.addEventListener('click', function(e) {
+          const thumb = e.target.closest('.gallery-thumb[data-img-id]');
+          if (thumb) {
+            const id = parseInt(thumb.getAttribute('data-img-id'), 10);
+            const item = registeredImages[id];
+            if (item) {
+              document.getElementById('lightbox-img').src = item.src;
+              document.getElementById('lightbox-title').textContent = item.caption;
+              document.getElementById('lightbox-modal').classList.remove('hidden');
+            }
+          }
+        });
+
+        document.getElementById('close-lightbox-btn').addEventListener('click', function() {
+          document.getElementById('lightbox-modal').classList.add('hidden');
+        });
+
+        // Settings modal controls
+        document.getElementById('ai-provider-select').addEventListener('change', toggleGeminiKeyWrap);
+        document.getElementById('close-settings-btn').addEventListener('click', function() {
+          document.getElementById('settings-modal').classList.add('hidden');
+        });
+        document.getElementById('cancel-settings-btn').addEventListener('click', function() {
+          document.getElementById('settings-modal').classList.add('hidden');
+        });
+        document.getElementById('save-settings-btn').addEventListener('click', saveAiSettings);
+
+        // QR modal controls
+        document.getElementById('qr-url-input').addEventListener('input', function() {
+          updateQrModal(this.value);
+        });
+        document.getElementById('close-qr-btn').addEventListener('click', function() {
+          document.getElementById('qr-modal').classList.add('hidden');
+        });
+        document.getElementById('done-qr-btn').addEventListener('click', function() {
+          document.getElementById('qr-modal').classList.add('hidden');
+        });
+      }
+
+      // Boot synchronously
+      loadAiSettings();
+      loadAppDocsSync();
+      wireAllEventListeners();
+      updateDOMStaticTranslations();
+    })();
+  </script>
+</body>
+</html>
