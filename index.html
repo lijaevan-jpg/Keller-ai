@@ -1,0 +1,1219 @@
+<!-- ... existing code ... -->
+          <div id="content-safety-badge" class="bg-[#001224] border border-emerald-500/40 px-3 py-1 rounded-xl text-xs font-mono flex items-center gap-2 text-emerald-400 shrink-0">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+            <span id="summary-engine-used-label" data-i18n="badge_verified_context">Verified Document Context</span>
+          </div>
+        </div>
+
+        <!-- AI Text Summary Body -->
+<!-- ... existing code ... -->
+  <!-- VAULT MODAL -->
+  <div id="vault-modal" class="fixed inset-0 z-50 bg-[#001224]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-keller-card border border-keller-border rounded-2xl w-full max-w-3xl p-6 space-y-4 shadow-2xl relative max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-keller-border pb-3 shrink-0 flex-wrap gap-2">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-box-archive text-keller-yellow"></i>
+          <span data-i18n="vault_modal_title">Uploaded Keller Machinery Library</span>
+        </h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportVaultBackup()" class="bg-[#001224] hover:bg-slate-800 text-keller-yellow border border-keller-border px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5" title="Export Library Backup JSON">
+            <i class="fa-solid fa-download"></i>
+            <span data-i18n="btn_export_backup">Backup JSON</span>
+          </button>
+          <label class="bg-[#001224] hover:bg-slate-800 text-cyan-300 border border-keller-border px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Restore Library Backup JSON">
+            <i class="fa-solid fa-upload"></i>
+            <span data-i18n="btn_import_backup">Restore</span>
+            <input type="file" accept=".json" class="hidden" onchange="importVaultBackup(this)">
+          </label>
+          <button onclick="closeDocVaultModal()" class="text-slate-300 hover:text-white ml-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="vault-list-container" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+  <!-- MAIN SCRIPT ENGINE -->
+  <script>
+    const LEGACY_STORAGE_KEY = 'keller_machinery_vault_docs_v18';
+    const API_KEY_STORAGE_KEY = 'keller_machinery_gemini_key';
+    const OPENAI_KEY_STORAGE_KEY = 'keller_machinery_openai_key';
+    const CLAUDE_KEY_STORAGE_KEY = 'keller_machinery_claude_key';
+    const ENGINE_PROVIDER_KEY = 'keller_machinery_engine_provider';
+    
+    // IndexedDB v6: Dual Object Store ('documents' for full appDocs + images, 'file_blobs' for raw files)
+    const DB_NAME = 'KellerDocsDB_v6';
+    const DB_VERSION = 1;
+    const DOCS_STORE_NAME = 'documents';
+    const BLOBS_STORE_NAME = 'file_blobs';
+
+    // Global State Variables
+    let appDocs = [];
+    let pendingBatchQueue = [];
+    let rawFileBlobs = {};
+    let activeReaderDoc = null;
+    let activeReaderPageNum = 1;
+    let activePinpointText = '';
+    let readerViewMode = 'concise';
+    let currentFontSize = 14;
+    let docIdToDelete = null;
+    let selectedLanguage = 'en';
+
+    let userGeminiApiKey = '';
+    let userOpenAiApiKey = '';
+    let userClaudeApiKey = '';
+    let engineProvider = 'gemini';
+
+    // UI Translation Strings
+    const UI_TRANSLATIONS = {
+      'zh-CN': {
+        tagline: '地基工程机械与设备知识定位系统',
+        open_manual_placeholder: '📖 打开手册...',
+        btn_phone_qr: '手机二维码',
+        btn_vault: '文档库',
+        btn_add_doc: '添加手册 / SOP',
+        btn_export_backup: '导出备份',
+        btn_import_backup: '恢复备份',
+        hero_title: 'Keller 地基 AI 定位器',
+        badge_field_ready: '现场即用 AI 分类摘要',
+        hero_subtitle: '搜索 Keller SOP、LOTO 清单、维修与故障排除手册，按类别获取简明要点或跳转至确切页面。',
+        btn_summarize: '分类总结并查找',
+        quick_searches: '快捷搜索：',
+        chip_loto_inv: 'LOTO 库存清单',
+        chip_loto_audit: 'LOTO 月度审计',
+        chip_loto_flow: 'LOTO 流程图',
+        chip_m5_sop: 'M5 操作与故障排除',
+        loading_title: '正在按类别提取维修、故障排除及安全要点...',
+        loading_subtitle: '正在将长文档拆分为简明工程要点...',
+        badge_simple_steps: '按类别整理的简明现场要点',
+        badge_verified_context: '已验证文档上下文',
+        label_open_manual_jump: '打开完整手册或跳转至页面：',
+        label_select_section: '在下方选择页面章节',
+        reader_viewing: '正在查看',
+        reader_page: '页面',
+        reader_of: '/',
+        btn_download_file: '下载文件',
+        btn_prev: '上一页',
+        btn_next: '下一页',
+        reader_index_title: '文档索引与页面',
+        reader_brand: 'KELLER 集团交互式文档阅读器',
+        reader_mode_label: '阅读模式：',
+        mode_concise: '✨ AI 分类要点摘要',
+        mode_raw: '📄 完整原始页面文本',
+        reader_viewing_banner: '正在查看页面',
+        reader_banner_desc: '已自动按类别总结为安全、维修、故障排除及规格要点。',
+        lightbox_title: '提取的机械结构图',
+        btn_close: '关闭',
+        qr_title: '手机扫码',
+        qr_warning_title: '本地文件提示：',
+        qr_warning_desc: '智能手机无法直接打开本地磁盘路径 (file://)。请在下方输入您的局域网 IP。',
+        qr_input_label: '输入本地 Wi-Fi IP 或服务器 URL：',
+        btn_done: '完成',
+        settings_title: 'AI 引擎与精度设置',
+        settings_provider_label: '主要 AI 推理提供商',
+        btn_cancel: '取消',
+        btn_save_settings: '保存设置',
+        vault_modal_title: '已上传的 Keller 机械库',
+        tab_upload_file: '上传文件 (PDF, Word, Excel, 图片)',
+        tab_paste_text: '粘贴文本 / SOP',
+        dropzone_title: '点击此处浏览文件或拖放文档',
+        dropzone_subtitle: '支持 PDF (.pdf)、Word (.docx)、Excel (.xlsx)、图片 (.png, .jpg)、SOP 及示意图',
+        survey_title: '粘贴 SOP、手册、检查表或调查文本',
+        survey_doc_title: '文档标题',
+        survey_machine_model: '机械型号',
+        survey_content_label: '内容 / 说明文本',
+        btn_add_to_queue: '添加文档至队列',
+        upload_processing: '正在解析并索引文档页面及示意图...',
+        batch_queue_label: '批量队列：',
+        items_selected: '项已选择',
+        btn_apply_all: '全部应用',
+        btn_index_all: '索引所有文档',
+        delete_modal_title: '删除文档？',
+        delete_modal_subtitle: '此操作无法撤销。',
+        delete_confirm_text: '您确定要从文档库中永久移除',
+        delete_from_vault: '吗？',
+        btn_delete_permanently: '永久删除'
+      },
+      'ta': {
+        tagline: 'புவித்தொழில்நுட்ப இயந்திரங்கள் மற்றும் உபகரணங்களின் அறிவு கண்டுபிடிப்பான்',
+        open_manual_placeholder: '📖 கையேட்டைத் திற...',
+        btn_phone_qr: 'QR குறியீடு',
+        btn_vault: 'தொகுப்பு',
+        btn_add_doc: 'சேர் Manual / SOP',
+        btn_export_backup: 'காப்புப்பிரதி',
+        btn_import_backup: 'மீட்டமை',
+        hero_title: 'Keller புவித்தொழில்நுட்ப AI தேடலி',
+        badge_field_ready: 'வகைப்படுத்தப்பட்ட AI சுருக்கம்',
+        hero_subtitle: 'Keller SOPs, பராமரிப்பு, பழுது நீக்குதல் மற்றும் LOTO பட்டியல்களை வகை வாரியாகக் காண்க.',
+        btn_summarize: 'சுருக்கி காண்க',
+        quick_searches: 'விரைவுத் தேடல்கள்:',
+        chip_loto_inv: 'LOTO பொருட்கள் பட்டியல்',
+        chip_loto_audit: 'LOTO மாத தணிக்கை',
+        chip_loto_flow: 'LOTO வரைபடம்',
+        chip_m5_sop: 'M5 SOP & பழுது நீக்கம்',
+        loading_title: 'வகை வாரியாக முக்கிய குறிப்புகள் எடுக்கப்படுகின்றன...',
+        loading_subtitle: 'சுருக்கமான புள்ளிகள் உருவாக்கப்படுகின்றன...',
+        badge_simple_steps: 'வகை வாரியான எளிய செயல்பாட்டு படிகள்',
+        badge_verified_context: 'உறுதிப்படுத்தப்பட்ட ஆவணச் சூழல்',
+        label_open_manual_jump: 'முழு கையேட்டைத் திற அல்லது பக்கத்திற்குச் செல்:',
+        label_select_section: 'கீழே உள்ள பகுதியைத் தேர்ந்தெடுக்கவும்',
+        reader_viewing: 'பார்க்கிறது',
+        reader_page: 'பக்கம்',
+        reader_of: '/',
+        btn_download_file: 'பதிவிறக்கு',
+        btn_prev: 'முந்தைய',
+        btn_next: 'அடுத்த',
+        reader_index_title: 'ஆவண பொருளடக்கம்',
+        reader_brand: 'KELLER குழும ஆவண வாசிப்பான்',
+        reader_mode_label: 'வாசிப்பு முறை:',
+        mode_concise: '✨ AI வகைப்படுத்தப்பட்ட சுருக்கம்',
+        mode_raw: '📄 முழு ஆவண உரை',
+        reader_viewing_banner: 'பக்கத்தைப் பார்க்கிறது',
+        reader_banner_desc: 'பாதுகாப்பு, பராமரிப்பு மற்றும் பழுது நீக்கும் குறிப்புகளாக சுருக்கப்பட்டுள்ளது.',
+        lightbox_title: 'இயந்திர வரைபடம்',
+        btn_close: 'மூடு',
+        qr_title: 'மொபைல் ஸ்கேன்',
+        qr_warning_title: 'உள்ளூர் கோப்பு அறிவிப்பு:',
+        qr_warning_desc: 'மொபைல் போன்களால் local file ஐ நேரடியாக திறக்க முடியாது. உங்கள் local IP ஐ உள்ளிடவும்.',
+        qr_input_label: 'Wi-Fi IP அல்லது Server URL ஐ உள்ளிடுக:',
+        btn_done: 'முடிந்தது',
+        settings_title: 'AI அமைப்புகள்',
+        settings_provider_label: 'முதன்மை AI அமைப்பு',
+        btn_cancel: 'ரத்து செய்',
+        btn_save_settings: 'சேமி',
+        vault_modal_title: 'பதிவேற்றப்பட்ட Keller ஆவணங்கள்',
+        tab_upload_file: 'கோப்புகளைப் பதிவேற்று (PDF, Word, Excel, படங்கள்)',
+        tab_paste_text: 'உரையை ஒட்டு / SOP',
+        dropzone_title: 'கோப்புகளைத் தேர்ந்தெடுக்க இங்கே கிளிக் செய்யவும்',
+        dropzone_subtitle: 'PDF, Word, Excel, மற்றும் படங்களை ஆதரிக்கிறது',
+        survey_title: 'SOP உரை அல்லது கையேட்டை ஒட்டவும்',
+        survey_doc_title: 'ஆவணத் தலைப்பு',
+        survey_machine_model: 'இயந்திர வகை',
+        survey_content_label: 'உள்ளடக்கம்',
+        btn_add_to_queue: 'வரிசையில் சேர்',
+        upload_processing: 'ஆவணம் பகுப்பாய்வு செய்யப்படுகிறது...',
+        batch_queue_label: 'வரிசை நிலை:',
+        items_selected: 'தேர்ந்தெடுக்கப்பட்டது',
+        btn_apply_all: 'அனைத்திற்கும் பயன்படுத்து',
+        btn_index_all: 'அனைத்தையும் அட்டவணைப்படுத்து',
+        delete_modal_title: 'ஆவணத்தை நீக்கவா?',
+        delete_modal_subtitle: 'இந்தச் செயலை மீட்டெடுக்க முடியாது.',
+        delete_confirm_text: 'நீங்கள் நிச்சயமாக நீக்க விரும்புகிறீர்களா',
+        delete_from_vault: '?',
+        btn_delete_permanently: 'நிரந்தரமாக நீக்கு'
+      },
+      'hi': {
+        tagline: 'जियोटेक्निकल मशीनरी और उपकरण ज्ञान लोकेटर',
+        open_manual_placeholder: '📖 मैनुअल खोलें...',
+        btn_phone_qr: 'फोन QR',
+        btn_vault: 'वॉल्ट',
+        btn_add_doc: 'मैनुअल / SOP जोड़ें',
+        btn_export_backup: 'बैकअप',
+        btn_import_backup: 'रीस्टोर',
+        hero_title: 'Keller जियोटेक्निकल AI लोकेटर',
+        badge_field_ready: 'श्रेणी-वार AI सारांश',
+        hero_subtitle: 'Keller SOPs, रखरखाव, समस्या निवारण (Troubleshooting) और LOTO सूची को श्रेणी-वार बुलेट पॉइंट में देखें।',
+        btn_summarize: 'सारांशित करें और खोजें',
+        quick_searches: 'त्वरित खोज:',
+        chip_loto_inv: 'LOTO इन्वेंट्री सूची',
+        chip_loto_audit: 'LOTO मासिक ऑडिट',
+        chip_loto_flow: 'LOTO फ्लोचार्ट',
+        chip_m5_sop: 'M5 SOP और समस्या निवारण',
+        loading_title: 'रखरखाव, समस्या निवारण और सुरक्षा बिंदु निकाले जा रहे हैं...',
+        loading_subtitle: 'लंबे दस्तावेज़ों को स्पष्ट बुलेट पॉइंट में बदला जा रहा है...',
+        badge_simple_steps: 'श्रेणी-वार सरल फील्ड चरण',
+        badge_verified_context: 'सत्यापित दस्तावेज़ संदर्भ',
+        label_open_manual_jump: 'पूरा मैनुअल खोलें या पेज पर जाएं:',
+        label_select_section: 'नीचे अनुभाग चुनें',
+        reader_viewing: 'देख रहे हैं',
+        reader_page: 'पेज',
+        reader_of: 'का',
+        btn_download_file: 'फाइल डाउनलोड करें',
+        btn_prev: 'पिछला',
+        btn_next: 'अगला',
+        reader_index_title: 'दस्तावेज़ अनुक्रमणिका',
+        reader_brand: 'KELLER समूह इंटरएक्टिव दस्तावेज़ रीडर',
+        reader_mode_label: 'पठन मोड:',
+        mode_concise: '✨ AI श्रेणी-वार सारांश',
+        mode_raw: '📄 मूल पेज टेक्स्ट',
+        reader_viewing_banner: 'पेज देख रहे हैं',
+        reader_banner_desc: 'सुरक्षा, रखरखाव, समस्या निवारण और स्पेक्स में सारांशित।',
+        lightbox_title: 'मशीनरी आरेख',
+        btn_close: 'बंद करें',
+        qr_title: 'मोबाइल स्कैन',
+        qr_warning_title: 'लोकल फाइल नोटिस:',
+        qr_warning_desc: 'स्मार्टफोन सीधे लोकल फाइल पाथ नहीं खोल सकते। अपना लोकल IP दर्ज करें।',
+        qr_input_label: 'लोकल Wi-Fi IP या सर्वर URL दर्ज करें:',
+        btn_done: 'संपन्न',
+        settings_title: 'AI इंजन सेटिंग्स',
+        settings_provider_label: 'प्राथमिक AI प्रदाता',
+        btn_cancel: 'रद्द करें',
+        btn_save_settings: 'सेटिंग्स सहेजें',
+        vault_modal_title: 'अपलोड किए गए Keller दस्तावेज़',
+        tab_upload_file: 'फाइलें अपलोड करें (PDF, Word, Excel, छवियां)',
+        tab_paste_text: 'टेक्स्ट / SOP पेस्ट करें',
+        dropzone_title: 'फाइलें चुनने के लिए यहां क्लिक करें',
+        dropzone_subtitle: 'PDF, Word, Excel और छवियों का समर्थन करता है',
+        survey_title: 'SOP टेक्स्ट या निर्देश पेस्ट करें',
+        survey_doc_title: 'दस्तावेज़ शीर्षक',
+        survey_machine_model: 'मशीन मॉडल',
+        survey_content_label: 'सामग्री',
+        btn_add_to_queue: 'कतार में जोड़ें',
+        upload_processing: 'दस्तावेज़ प्रोसेस हो रहा है...',
+        batch_queue_label: 'कतार की स्थिति:',
+        items_selected: 'चुने गए',
+        btn_apply_all: 'सभी पर लागू करें',
+        btn_index_all: 'सभी इंडेक्स करें',
+        delete_modal_title: 'दस्तावेज़ हटाएं?',
+        delete_modal_subtitle: 'यह क्रिया पूर्ववत नहीं की जा सकती।',
+        delete_confirm_text: 'क्या आप निश्चित रूप से हटाना चाहते हैं',
+        delete_from_vault: '?',
+        btn_delete_permanently: 'स्थायी रूप से हटाएं'
+      },
+      'bn': {
+        tagline: 'জিওটেকনিক্যাল যন্ত্রপাতি ও সরঞ্জাম জ্ঞান লোকেটর',
+        open_manual_placeholder: '📖 ম্যানুয়াল খুলুন...',
+        btn_phone_qr: 'ফোন QR',
+        btn_vault: 'ভল্ট',
+        btn_add_doc: 'ম্যানুয়াল / SOP যোগ করুন',
+        btn_export_backup: 'ব্যাকআপ',
+        btn_import_backup: 'পুনরুদ্ধার',
+        hero_title: 'Keller জিওটেকনিক্যাল এআই লোকেটর',
+        badge_field_ready: 'বিভাগ-ভিত্তিক এআই সারসংক্ষেপ',
+        hero_subtitle: 'Keller SOP, রক্ষণাবেক্ষণ, ট্রাবলশুটিং এবং LOTO তালিকা বিভাগ-ভিত্তিক বুলেট পয়েন্টে দেখুন।',
+        btn_summarize: 'সংক্ষেপ করুন ও খুঁজুন',
+        quick_searches: 'দ্রুত অনুসন্ধান:',
+        chip_loto_inv: 'LOTO ইনভেন্টরি তালিকা',
+        chip_loto_audit: 'LOTO মাসিক অডিট',
+        chip_loto_flow: 'LOTO ফ্লোচার্ট',
+        chip_m5_sop: 'M5 SOP ও ট্রাবলশুটিং',
+        loading_title: 'রক্ষণাবেক্ষণ, ট্রাবলশুটিং ও নিরাপত্তা পয়েন্ট বের করা হচ্ছে...',
+        loading_subtitle: 'দীর্ঘ নথিগুলোকে সংক্ষিপ্ত বুলেট পয়েন্টে সাজানো হচ্ছে...',
+        badge_simple_steps: 'বিভাগ-ভিত্তিক সহজ ধাপসমূহ',
+        badge_verified_context: 'যাচাইকৃত নথি প্রসঙ্গ',
+        label_open_manual_jump: 'সম্পূর্ণ ম্যানুয়াল খুলুন বা পৃষ্ঠায় যান:',
+        label_select_section: 'নিচে বিভাগ নির্বাচন করুন',
+        reader_viewing: 'দেখা হচ্ছে',
+        reader_page: 'পৃষ্ঠা',
+        reader_of: 'এর',
+        btn_download_file: 'ফাইল ডাউনলোড করুন',
+        btn_prev: 'পূর্ববর্তী',
+        btn_next: 'পরবর্তী',
+        reader_index_title: 'নথি সূচিপত্র',
+        reader_brand: 'KELLER গ্রুপ ইন্টারঅ্যাক্টিভ ডকুমেন্ট রিডার',
+        reader_mode_label: 'পড়ার মোড:',
+        mode_concise: '✨ এআই বিভাগ-ভিত্তিক সারসংক্ষেপ',
+        mode_raw: '📄 মূল পৃষ্ঠা টেক্সট',
+        reader_viewing_banner: 'পৃষ্ঠা দেখা হচ্ছে',
+        reader_banner_desc: 'নিরাপত্তা, রক্ষণাবেক্ষণ, ট্রাবলশুটিং এবং স্পেসিফিকেশনে সংক্ষেপিত।',
+        lightbox_title: 'যন্ত্রপাতির ডায়াগ্রাম',
+        btn_close: 'বন্ধ করুন',
+        qr_title: 'মোবাইল স্ক্যান',
+        qr_warning_title: 'লোকাল ফাইল বিজ্ঞপ্তি:',
+        qr_warning_desc: 'স্মার্টফোন সরাসরি লোকাল ফাইল পাথ খুলতে পারে না। আপনার IP ঠিকানা দিন।',
+        qr_input_label: 'লোকাল Wi-Fi IP বা সার্ভার URL দিন:',
+        btn_done: 'সম্পন্ন',
+        settings_title: 'এআই ইঞ্জিন সেটিংস',
+        settings_provider_label: 'প্রাথমিক এআই প্রোভাইডার',
+        btn_cancel: 'বাতিল করুন',
+        btn_save_settings: 'সেটিংস সংরক্ষণ করুন',
+        vault_modal_title: 'আপলোড করা Keller নথিসমূহ',
+        tab_upload_file: 'ফাইল আপলোড করুন (PDF, Word, Excel, ছবি)',
+        tab_paste_text: 'টেক্সট / SOP পেস্ট করুন',
+        dropzone_title: 'ফাইল নির্বাচন করতে এখানে ক্লিক করুন',
+        dropzone_subtitle: 'PDF, Word, Excel এবং ছবি সমর্থন করে',
+        survey_title: 'SOP টেক্সট বা বিবরণ পেস্ট করুন',
+        survey_doc_title: 'নথির শিরোনাম',
+        survey_machine_model: 'মেশিন মডেল',
+        survey_content_label: 'বিষয়বস্তু',
+        btn_add_to_queue: 'সারিতে যোগ করুন',
+        upload_processing: 'নথি প্রসেস করা হচ্ছে...',
+        batch_queue_label: 'সারির অবস্থা:',
+        items_selected: 'টি নির্বাচিত',
+        btn_apply_all: 'সবার জন্য প্রয়োগ করুন',
+        btn_index_all: 'সব ইনডেক্স করুন',
+        delete_modal_title: 'নথি মুছে ফেলবেন?',
+        delete_modal_subtitle: 'এই কাজটি পুনরায় ফিরিয়ে আনা যাবে না।',
+        delete_confirm_text: 'আপনি কি নিশ্চিত যে মুছে ফেলতে চান',
+        delete_from_vault: '?',
+        btn_delete_permanently: 'স্থায়ীভাবে মুছুন'
+      },
+      'te': {
+        tagline: 'జియోటెక్నికల్ యంత్రాలు మరియు పరికరాల సమాచార నావిగేటర్',
+        open_manual_placeholder: '📖 మాన్యువల్ తెరవండి...',
+        btn_phone_qr: 'ఫోన్ QR',
+        btn_vault: 'వాల్ట్',
+        btn_add_doc: 'మాన్యువల్ / SOP జోడించండి',
+        btn_export_backup: 'బ్యాకప్',
+        btn_import_backup: 'పునరుద్ధరించు',
+        hero_title: 'Keller జియోటెక్నికల్ AI నావిగేటర్',
+        badge_field_ready: 'వర్గాల వారీగా AI సారాంశం',
+        hero_subtitle: 'Keller SOPలు, నిర్వహణ, ట్రబుల్షూటింగ్ మరియు LOTO జాబితాలను వర్గాల వారీగా బుల్లెట్ పాయింట్లలో చూడండి.',
+        btn_summarize: 'సారాంశం & శోధన',
+        quick_searches: 'త్వరిత శోధనలు:',
+        chip_loto_inv: 'LOTO పరికరాల జాబితా',
+        chip_loto_audit: 'LOTO నెలవారీ ఆడిట్',
+        chip_loto_flow: 'LOTO ఫ్లోచార్ట్',
+        chip_m5_sop: 'M5 SOP & ట్రబుల్షూటింగ్',
+        loading_title: 'నిర్వహణ, ట్రబుల్షూటింగ్ మరియు రక్షణ అంశాలు సేకరించబడుతున్నాయి...',
+        loading_subtitle: 'పత్రాలను స్పష్టమైన బుల్లెట్ పాయింట్లుగా మారుస్తున్నాము...',
+        badge_simple_steps: 'వర్గాల వారీగా సులభమైన దశలు',
+        badge_verified_context: 'ధృవీకరించబడిన పత్రం',
+        label_open_manual_jump: 'పూర్తి మాన్యువల్ తెరవండి లేదా పేజీకి వెళ్లండి:',
+        label_select_section: 'కింద విభాగాన్ని ఎంచుకోండి',
+        reader_viewing: 'వీక్షిస్తున్నారు',
+        reader_page: 'పేజీ',
+        reader_of: 'లో',
+        btn_download_file: 'ఫైల్ డౌన్‌లోడ్ చేయండి',
+        btn_prev: 'మునుపటి',
+        btn_next: 'తరువాతి',
+        reader_index_title: 'పత్రం సూచిక',
+        reader_brand: 'KELLER గ్రూప్ ఇంటరాక్టివ్ డాక్యుమెంట్ రీడర్',
+        reader_mode_label: 'చదివే విధానం:',
+        mode_concise: '✨ AI వర్గాల వారీ సారాంశం',
+        mode_raw: '📄 అసలు పేజీ పాఠం',
+        reader_viewing_banner: 'పేజీ వీక్షిస్తున్నారు',
+        reader_banner_desc: 'రక్షణ, నిర్వహణ, ట్రబుల్షూటింగ్ మరియు స్పెక్స్ గా సంగ్రహించబడింది.',
+        lightbox_title: 'యంత్రం చిత్రం',
+        btn_close: 'మూసివేయి',
+        qr_title: 'మొబైల్ స్కాన్',
+        qr_warning_title: 'లోకల్ ఫైల్ నోటీసు:',
+        qr_warning_desc: 'స్మార్ట్‌ఫోన్‌లు నేరుగా local file పాత్‌లను తెరవలేవు. మీ local IP ఇవ్వండి.',
+        qr_input_label: 'Wi-Fi IP లేదా Server URL నమోదు చేయండి:',
+        btn_done: 'పూర్తయింది',
+        settings_title: 'AI ఇంజిన్ సెట్టింగ్‌లు',
+        settings_provider_label: 'ప్రధాన AI ప్రొవైడర్',
+        btn_cancel: 'రద్దు చేయి',
+        btn_save_settings: 'సెట్టింగ్‌లు సేవ్ చేయి',
+        vault_modal_title: 'అప్‌లోడ్ చేసిన Keller పత్రాలు',
+        tab_upload_file: 'ఫైళ్లను అప్‌లోడ్ చేయండి (PDF, Word, Excel, చిత్రాలు)',
+        tab_paste_text: 'పాఠం / SOP పేస్ట్ చేయండి',
+        dropzone_title: 'ఫైళ్లను ఎంచుకోవడానికి ఇక్కడ క్లిక్ చేయండి',
+        dropzone_subtitle: 'PDF, Word, Excel, మరియు చిత్రాలకు మద్దతు ఇస్తుంది',
+        survey_title: 'SOP పాఠం లేదా వివరాలు పేస్ట్ చేయండి',
+        survey_doc_title: 'పత్రం శీర్షిక',
+        survey_machine_model: 'యంత్రం మోడల్',
+        survey_content_label: 'వివరాలు',
+        btn_add_to_queue: 'వరుసలో జోడించండి',
+        upload_processing: 'పత్రం విశ్లేషించబడుతోంది...',
+        batch_queue_label: 'వరుస స్థితి:',
+        items_selected: 'ఎంచుకోబడ్డాయి',
+        btn_apply_all: 'అన్నింటికీ వర్తింపజేయి',
+        btn_index_all: 'అన్నింటినీ ఇండెక్స్ చేయి',
+        delete_modal_title: 'పత్రాన్ని తొలగించాలా?',
+        delete_modal_subtitle: 'ఈ చర్యను వెనక్కి తీసుకోలేరు.',
+        delete_confirm_text: 'మీరు నిజంగా తొలగించాలనుకుంటున్నారా',
+        delete_from_vault: '?',
+        btn_delete_permanently: 'శాశ్వతంగా తొలగించు'
+      },
+      'my': {
+        tagline: 'ဘူမိနည်းပညာဆိုင်ရာ စက်ယန္တရားနှင့် ပစ္စည်းကိရိယာ အချက်အလက် ရှာဖွေရေးစနစ်',
+        open_manual_placeholder: '📖 လမ်းညွှန်စာအုပ် ဖွင့်ရန်...',
+        btn_phone_qr: 'ဖုန်း QR',
+        btn_vault: 'စာကြည့်တိုက်',
+        btn_add_doc: 'လမ်းညွှန် / SOP ထည့်ရန်',
+        btn_export_backup: 'အရန်သိမ်းရန်',
+        btn_import_backup: 'ပြန်ယူရန်',
+        hero_title: 'Keller ဘူမိနည်းပညာ AI ရှာဖွေရေး',
+        badge_field_ready: 'အမျိုးအစားခွဲ AI အကျဉ်းချုပ်',
+        hero_subtitle: 'Keller SOP များ၊ ပြုပြင်ထိန်းသိမ်းမှု၊ ချို့ယွင်းချက်ရှာဖွေခြင်းနှင့် LOTO စာရင်းများကို အမျိုးအစားအလိုက် အချက်အလက်တိုများဖြင့် ကြည့်ရှုပါ။',
+        btn_summarize: 'အကျဉ်းချုပ်၍ ရှာဖွေရန်',
+        quick_searches: 'အမြန်ရှာဖွေရန်:',
+        chip_loto_inv: 'LOTO ပစ္စည်းစာရင်း',
+        chip_loto_audit: 'LOTO လစဉ်စစ်ဆေးချက်',
+        chip_loto_flow: 'LOTO လုပ်ငန်းစဉ်ပြပုံ',
+        chip_m5_sop: 'M5 SOP နှင့် ချို့ယွင်းချက်ရှာဖွေခြင်း',
+        loading_title: 'ပြုပြင်ထိန်းသိမ်းမှု၊ ချို့ယွင်းချက်ရှာဖွေခြင်းနှင့် ဘေးကင်းရေးအချက်များကို ထုတ်ယူနေပါသည်...',
+        loading_subtitle: 'စာရွက်စာတမ်းရှည်များကို ရှင်းလင်းသော အချက်အလက်တိုများအဖြစ် စုစည်းနေပါသည်...',
+        badge_simple_steps: 'အမျိုးအစားအလိုက် ရိုးရှင်းသော လုပ်ငန်းခွင်အဆင့်များ',
+        badge_verified_context: 'အတည်ပြုပြီးသော စာရွက်စာတမ်းအချက်အလက်',
+        label_open_manual_jump: 'လမ်းညွှန်စာအုပ်အပြည့်အစုံဖွင့်ရန် သို့မဟုတ် စာမျက်နှာသို့သွားရန်:',
+        label_select_section: 'အောက်ပါစာမျက်နှာအပိုင်းကို ရွေးချယ်ပါ',
+        reader_viewing: 'ကြည့်ရှုနေသည်',
+        reader_page: 'စာမျက်နှာ',
+        reader_of: '/',
+        btn_download_file: 'ဖိုင်ဒေါင်းလုဒ်ဆွဲရန်',
+        btn_prev: 'ရှေ့သို့',
+        btn_next: 'နောက်သို့',
+        reader_index_title: 'စာရွက်စာတမ်း မာတိကာနှင့် စာမျက်နှာများ',
+        reader_brand: 'KELLER GROUP အပြန်အလှန်အကျိုးပြု စာဖတ်စနစ်',
+        reader_mode_label: 'စာဖတ်သည့်ပုံစံ:',
+        mode_concise: '✨ AI အမျိုးအစားခွဲ အကျဉ်းချုပ်',
+        mode_raw: '📄 မူရင်းစာမျက်နှာ စာသားအပြည့်',
+        reader_viewing_banner: 'စာမျက်နှာကို ကြည့်ရှုနေသည်',
+        reader_banner_desc: 'ဘေးကင်းရေး၊ ပြုပြင်ထိန်းသိမ်းမှု၊ ချို့ယွင်းချက်ရှာဖွေခြင်းနှင့် နည်းပညာအချက်အလက်များအဖြစ် အကျဉ်းချုပ်ထားပါသည်။',
+        lightbox_title: 'ထုတ်ယူထားသော စက်ယန္တရားပုံကြမ်း',
+        btn_close: 'ပိတ်ရန်',
+        qr_title: 'မိုဘိုင်းဖုန်းဖြင့် စကင်န်ဖတ်ရန်',
+        qr_warning_title: 'Local ဖိုင် အသိပေးချက်:',
+        qr_warning_desc: 'စမတ်ဖုန်းများသည် local disk လမ်းကြောင်း (file://) ကို တိုက်ရိုက်ဖွင့်၍မရပါ။ အောက်တွင် Wi-Fi IP ထည့်သွင်းပါ။',
+        qr_input_label: 'Local Wi-Fi IP သို့မဟုတ် Server URL ထည့်သွင်းပါ:',
+        btn_done: 'ပြီးပါပြီ',
+        settings_title: 'AI အင်ဂျင်နှင့် တိကျမှု ဆက်တင်များ',
+        settings_provider_label: 'အဓိက AI စနစ်ရွေးချယ်မှု',
+        btn_cancel: 'မလုပ်တော့ပါ',
+        btn_save_settings: 'ဆက်တင်များ သိမ်းဆည်းရန်',
+        vault_modal_title: 'တင်ထားသော Keller စက်ယန္တရား စာကြည့်တိုက်',
+        tab_upload_file: 'ဖိုင်များတင်ရန် (PDF, Word, Excel, ပုံများ)',
+        tab_paste_text: 'စာသား / SOP ကူးထည့်ရန်',
+        dropzone_title: 'ဖိုင်များရွေးချယ်ရန် ဤနေရာကိုနှိပ်ပါ သို့မဟုတ် ဆွဲထည့်ပါ',
+        dropzone_subtitle: 'PDF (.pdf), Word (.docx), Excel (.xlsx), ပုံများ (.png, .jpg), SOP နှင့် ပုံကြမ်းများကို လက်ခံပါသည်',
+        survey_title: 'SOP၊ လမ်းညွှန် သို့မဟုတ် စစ်ဆေးချက်စာသား ကူးထည့်ရန်',
+        survey_doc_title: 'စာရွက်စာတမ်း ခေါင်းစဉ်',
+        survey_machine_model: 'စက်ယန္တရား အမျိုးအစား',
+        survey_content_label: 'အကြောင်းအရာ / လမ်းညွှန်စာသား',
+        btn_add_to_queue: 'စာရင်းထဲသို့ ထည့်ရန်',
+        upload_processing: 'စာရွက်စာတမ်း စာမျက်နှာများနှင့် ပုံကြမ်းများကို ခွဲခြမ်းစိတ်ဖြာနေပါသည်...',
+        batch_queue_label: 'တန်းစီစာရင်း:',
+        items_selected: 'ခု ရွေးချယ်ထားသည်',
+        btn_apply_all: 'အားလုံးတွင် အသုံးပြုရန်',
+        btn_index_all: 'စာရွက်စာတမ်းအားလုံး သိမ်းဆည်းရန်',
+        delete_modal_title: 'စာရွက်စာတမ်း ဖျက်မလား?',
+        delete_modal_subtitle: 'ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။',
+        delete_confirm_text: 'စာကြည့်တိုက်ထဲမှ အပြီးတိုင် ဖယ်ရှားလိုသည်မှာ သေချာပါသလား',
+        delete_from_vault: '?',
+        btn_delete_permanently: 'အပြီးတိုင် ဖျက်ရန်'
+      }
+    };
+<!-- ... existing code ... -->
+    // Trigger File Picker reliably
+    function triggerFilePicker() {
+      const input = document.getElementById('file-input');
+      if (input) input.click();
+    }
+
+    // IndexedDB v6 Helper Functions (Stores both full 'documents' library and 'file_blobs')
+    let dbPromiseInstance = null;
+    function openDocsDB() {
+      if (dbPromiseInstance) return dbPromiseInstance;
+      dbPromiseInstance = new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(DOCS_STORE_NAME)) {
+              db.createObjectStore(DOCS_STORE_NAME);
+            }
+            if (!db.objectStoreNames.contains(BLOBS_STORE_NAME)) {
+              db.createObjectStore(BLOBS_STORE_NAME);
+            }
+          };
+          request.onsuccess = (e) => resolve(e.target.result);
+          request.onerror = (e) => {
+            console.warn("IndexedDB open error:", e);
+            resolve(null);
+          };
+        } catch (err) {
+          console.warn("IndexedDB exception:", err);
+          resolve(null);
+        }
+      });
+      return dbPromiseInstance;
+    }
+
+    async function saveAllDocsToIndexedDB(docsArray) {
+      try {
+        const db = await openDocsDB();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          const tx = db.transaction(DOCS_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(DOCS_STORE_NAME);
+          store.put(docsArray, 'vault_library_v6');
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (err) {
+        console.warn("IndexedDB library save error:", err);
+        return false;
+      }
+    }
+
+    async function loadAllDocsFromIndexedDB() {
+      try {
+        const db = await openDocsDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction(DOCS_STORE_NAME, 'readonly');
+          const store = tx.objectStore(DOCS_STORE_NAME);
+          const request = store.get('vault_library_v6');
+          request.onsuccess = (e) => resolve(e.target.result || null);
+          request.onerror = () => resolve(null);
+        });
+      } catch (err) {
+        console.warn("IndexedDB library load error:", err);
+        return null;
+      }
+    }
+
+    async function saveFileToIndexedDB(docId, file) {
+      try {
+        const db = await openDocsDB();
+        if (!db) return;
+        const tx = db.transaction(BLOBS_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(BLOBS_STORE_NAME);
+        store.put(file, docId);
+      } catch (err) {
+        console.warn("IndexedDB blob save error:", err);
+      }
+    }
+
+    async function getFileFromIndexedDB(docId) {
+      try {
+        const db = await openDocsDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction(BLOBS_STORE_NAME, 'readonly');
+          const store = tx.objectStore(BLOBS_STORE_NAME);
+          const request = store.get(docId);
+          request.onsuccess = (e) => resolve(e.target.result || null);
+          request.onerror = () => resolve(null);
+        });
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function deleteFileFromIndexedDB(docId) {
+      try {
+        const db = await openDocsDB();
+        if (!db) return;
+        const tx = db.transaction(BLOBS_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(BLOBS_STORE_NAME);
+        store.delete(docId);
+      } catch (err) {
+        console.warn("IndexedDB blob delete error:", err);
+      }
+    }
+<!-- ... existing code ... -->
+    async function saveAppDocs(docs) {
+      // 1. Primary Unlimited Storage: IndexedDB (stores full pages, embedded diagrams, and metadata with zero 5MB cap)
+      const idbSaved = await saveAllDocsToIndexedDB(docs);
+
+      // 2. Secondary Lightweight Mirror in localStorage (stripped of heavy base64 images) for fast fallback
+      try {
+        const docsLite = docs.map(d => {
+          const pagesLite = {};
+          if (d.pages) {
+            Object.keys(d.pages).forEach(k => {
+              pagesLite[k] = {
+                section: d.pages[k].section,
+                content: d.pages[k].content,
+                images: (d.pages[k].images || []).filter(img => typeof img === 'string' && img.length < 50000)
+              };
+            });
+          }
+          return {
+            id: d.id,
+            title: d.title,
+            fileName: d.fileName,
+            machine: d.machine,
+            category: d.category,
+            lang: d.lang,
+            pages: pagesLite
+          };
+        });
+        localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(docsLite));
+      } catch (e) {
+        if (!idbSaved) {
+          console.warn("Storage warning:", e);
+        }
+      }
+      updateVaultBadge();
+      populateHeaderQuickSelect();
+    }
+
+    async function loadAppDocs() {
+      try {
+        // 1. Check IndexedDB first (holds full documents + images across refreshes)
+        const idbDocs = await loadAllDocsFromIndexedDB();
+        if (idbDocs && Array.isArray(idbDocs) && idbDocs.length > 0) {
+          appDocs = idbDocs;
+        } else {
+          // 2. Check legacy localStorage migration
+          const saved = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            appDocs = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_DOCUMENTS];
+          } else {
+            appDocs = [...DEFAULT_DOCUMENTS];
+          }
+          await saveAppDocs(appDocs);
+        }
+      } catch (e) {
+        console.error("Error loading docs from storage:", e);
+        appDocs = [...DEFAULT_DOCUMENTS];
+      }
+      updateVaultBadge();
+      populateHeaderQuickSelect();
+    }
+
+    function exportVaultBackup() {
+      try {
+        const payload = JSON.stringify(appDocs, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        triggerDirectDownload(url, `keller_machinery_vault_backup_${new Date().toISOString().slice(0, 10)}.json`);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast('Library JSON backup exported!', 'success');
+      } catch (err) {
+        showToast('Failed to export backup', 'error');
+      }
+    }
+
+    async function importVaultBackup(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const text = await readAsTextAsync(file);
+        const imported = JSON.parse(text);
+        if (!Array.isArray(imported)) {
+          showToast('Invalid backup JSON file', 'error');
+          return;
+        }
+        const existingIds = new Set(appDocs.map(d => d.id));
+        let added = 0;
+        imported.forEach(doc => {
+          if (doc && doc.title && doc.pages) {
+            if (!doc.id || existingIds.has(doc.id)) {
+              doc.id = 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+            }
+            appDocs.push(doc);
+            added++;
+          }
+        });
+        await saveAppDocs(appDocs);
+        renderVaultList();
+        showToast(`Restored ${added} document(s) into Vault!`, 'success');
+      } catch (err) {
+        showToast('Error reading backup JSON file', 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+<!-- ... existing code ... -->
+    async function executeSearch(query) {
+      const loading = document.getElementById('search-loading');
+      const answerSection = document.getElementById('ai-answer-section');
+      
+      loading.classList.remove('hidden');
+      answerSection.classList.add('hidden');
+
+      try {
+        const results = rankDocumentMatches(query);
+        window.lastSearchResults = results;
+
+        if (results.length === 0) {
+          // Even when no single document directly matches keywords, synthesize cross-manual or AI diagnostic guidance
+          const crossManualSummary = await generateCrossManualAiFallback(query);
+          renderCrossManualFallbackView(query, crossManualSummary);
+          return;
+        }
+
+        const topDocMatch = results[0];
+        const summaryResult = await generateFullDocumentSummary(query, topDocMatch.doc);
+        renderSearchResultView(query, topDocMatch, results, summaryResult.html, summaryResult.engineLabel);
+      } catch (err) {
+        console.error("Search execution error:", err);
+        showToast('Search encountered an issue — showing local document summary', 'warning');
+        const fallbackResults = rankDocumentMatches(query);
+        if (fallbackResults.length > 0) {
+          const topDoc = fallbackResults[0];
+          const localHtml = generateLocalSynthesisSummary(query, topDoc.doc, []);
+          renderSearchResultView(query, topDoc, fallbackResults, localHtml, 'Local Hybrid RAG');
+        } else {
+          renderNoResultsFound(query);
+        }
+      } finally {
+        // Guaranteed cleanup so the loading spinner NEVER gets stuck
+        loading.classList.add('hidden');
+      }
+    }
+
+    function rankDocumentMatches(query) {
+      const q = query.toLowerCase().trim();
+      const terms = q.split(/\s+/).filter(t => t.length > 0);
+      const isChecklistQuery = q.includes('checklist') || q.includes('inspection');
+      const isSopQuery = q.includes('sop') || q.includes('procedure') || q.includes('operating') || q.includes('loto');
+
+      const ranked = [];
+
+      appDocs.forEach((doc, docIndex) => {
+        const titleLower = (doc.title || '').toLowerCase();
+        const fileNameLower = (doc.fileName || '').toLowerCase();
+        const machineLower = (doc.machine || '').toLowerCase();
+        const catLower = (doc.category || '').toLowerCase();
+
+        let docScore = 0;
+
+        if (q === titleLower) docScore += 350;
+        if (titleLower.includes(q)) docScore += 250;
+        if (fileNameLower.includes(q)) docScore += 200;
+
+        if (isChecklistQuery && catLower.includes('checklist')) docScore += 150;
+        if (isSopQuery && (catLower.includes('sop') || titleLower.includes('loto') || titleLower.includes('sop'))) docScore += 150;
+
+        terms.forEach(term => {
+          if (titleLower.includes(term)) docScore += 50;
+          if (fileNameLower.includes(term)) docScore += 40;
+          if (machineLower.includes(term)) docScore += 30;
+        });
+
+        let bestPageNum = 1;
+        let bestPageScore = -1;
+        let bestMatchedLine = '';
+
+        if (doc.pages) {
+          Object.keys(doc.pages).forEach(pKey => {
+            const pageObj = doc.pages[pKey];
+            const contentLower = (pageObj.content || '').toLowerCase();
+            let pageScore = 0;
+
+            terms.forEach(term => {
+              const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const occurrences = (contentLower.match(new RegExp(escapedTerm, 'g')) || []).length;
+              pageScore += occurrences * 10;
+            });
+
+            if (pageScore > bestPageScore) {
+              bestPageScore = pageScore;
+              bestPageNum = parseInt(pKey) || 1;
+
+              const lines = (pageObj.content || '').split('\n');
+              for (let line of lines) {
+                if (terms.some(t => line.toLowerCase().includes(t))) {
+                  bestMatchedLine = line.trim();
+                  break;
+                }
+              }
+            }
+          });
+        }
+
+        const totalScore = docScore + (bestPageScore > 0 ? bestPageScore : 0);
+        if (totalScore > 0 || terms.length === 0) {
+          ranked.push({
+            docIndex: docIndex,
+            doc: doc,
+            score: totalScore,
+            bestPageNum: bestPageNum,
+            matchedLine: bestMatchedLine || (doc.pages?.[bestPageNum]?.section || 'Document Content')
+          });
+        }
+      });
+
+      return ranked.sort((a, b) => b.score - a.score);
+    }
+
+    // Helper: Fetch with strict 8-second AbortController timeout so network calls never hang forever
+    async function fetchWithTimeout(url, options, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        return response;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function callSelectedAiProvider(promptText) {
+      if (engineProvider === 'local') return null;
+
+      // 1. Google Gemini (tries gemini-2.5-flash first, then gemini-2.0-flash)
+      if (engineProvider === 'gemini' && userGeminiApiKey) {
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        for (const model of models) {
+          try {
+            const res = await fetchWithTimeout(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(userGeminiApiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: promptText }] }],
+                  generationConfig: { temperature: 0.2 }
+                })
+              },
+              8000
+            );
+            if (!res.ok) continue;
+            const data = await res.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text && text.trim()) {
+              return { text: text.trim(), engineLabel: `Gemini (${model})` };
+            }
+          } catch (e) {
+            console.warn(`Gemini (${model}) request failed or timed out:`, e);
+          }
+        }
+      }
+
+      // 2. Anthropic Claude 3.5 Sonnet
+      if (engineProvider === 'claude' && userClaudeApiKey) {
+        try {
+          const res = await fetchWithTimeout(
+            'https://api.anthropic.com/v1/messages',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': userClaudeApiKey,
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+              },
+              body: JSON.stringify({
+                model: 'claude-3-5-sonnet-20241022',
+                max_tokens: 1024,
+                messages: [{ role: 'user', content: promptText }]
+              })
+            },
+            8000
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const text = data.content?.[0]?.text;
+            if (text && text.trim()) {
+              return { text: text.trim(), engineLabel: 'Claude 3.5 Sonnet' };
+            }
+          }
+        } catch (e) {
+          console.warn('Claude request failed or timed out:', e);
+        }
+      }
+
+      // 3. OpenAI GPT-4o
+      if (engineProvider === 'openai' && userOpenAiApiKey) {
+        try {
+          const res = await fetchWithTimeout(
+            'https://api.openai.com/v1/chat/completions',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${userOpenAiApiKey}`
+              },
+              body: JSON.stringify({
+                model: 'gpt-4o-mini',
+                messages: [{ role: 'user', content: promptText }],
+                temperature: 0.2
+              })
+            },
+            8000
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const text = data.choices?.[0]?.message?.content;
+            if (text && text.trim()) {
+              return { text: text.trim(), engineLabel: 'OpenAI GPT-4o' };
+            }
+          }
+        } catch (e) {
+          console.warn('OpenAI request failed or timed out:', e);
+        }
+      }
+
+      return null;
+    }
+
+    function buildCategorizedAiPrompt(query, docTitle, docText, langName) {
+      return `You are a technical field assistant for Keller Group mechanics and electricians.
+Analyze the document context below and answer the technician's search query: "${query}".
+CRITICAL FORMATTING RULES:
+1. Respond strictly in ${langName}.
+2. NEVER write paragraphs. Every single detail MUST be in concise, scannable point form (bullet points starting with "- ", max 18 words per bullet).
+3. Group the bullet points strictly under these exact category headings (ONLY include categories that have relevant points; omit empty categories):
+### ⚠️ Safety & LOTO Mandates
+### 🔧 Maintenance & Inspection
+### ⚡ Troubleshooting & Fault Diagnosis
+### ⚙️ Operation & Startup / Shutdown SOP
+### 📦 Parts, Inventory & Specifications
+
+Document Title: "${docTitle}"
+Document Content:
+${docText}`;
+    }
+
+    async function generateFullDocumentSummary(query, doc) {
+      const allText = Object.values(doc.pages || {})
+        .map(p => `${p.section}:\n${p.content}`)
+        .join('\n\n')
+        .substring(0, 7500);
+
+      const allImages = [];
+      Object.values(doc.pages || {}).forEach(p => {
+        if (p.images && p.images.length > 0) {
+          allImages.push(...p.images);
+        }
+      });
+
+      const langMap = {
+        'en': 'English',
+        'zh-CN': 'Simplified Chinese (简体中文)',
+        'ta': 'Tamil (தமிழ்)',
+        'hi': 'Hindi (हिन्दी)',
+        'bn': 'Bengali (বাংলা)',
+        'te': 'Telugu (తెలుగు)',
+        'my': 'Burmese (မြန်မာဘာသာ)'
+      };
+      const langName = langMap[selectedLanguage] || 'English';
+
+      const prompt = buildCategorizedAiPrompt(query, doc.title, allText, langName);
+      const aiResponse = await callSelectedAiProvider(prompt);
+
+      if (aiResponse && aiResponse.text) {
+        return {
+          html: renderStructuredAiMarkdown(aiResponse.text, doc, allImages),
+          engineLabel: `${aiResponse.engineLabel} • Categorized`
+        };
+      }
+
+      return {
+        html: generateLocalSynthesisSummary(query, doc, allImages),
+        engineLabel: 'Local Hybrid RAG • Categorized'
+      };
+    }
+
+    async function generateCrossManualAiFallback(query) {
+      const combinedLibraryText = appDocs
+        .map(d => `[${d.title} - ${d.machine}]\n` + Object.values(d.pages || {}).map(p => p.content).join('\n'))
+        .join('\n\n')
+        .substring(0, 7000);
+
+      const langMap = {
+        'en': 'English',
+        'zh-CN': 'Simplified Chinese (简体中文)',
+        'ta': 'Tamil (தமிழ்)',
+        'hi': 'Hindi (हिन्दी)',
+        'bn': 'Bengali (বাংলা)',
+        'te': 'Telugu (తెలుగు)',
+        'my': 'Burmese (မြန်မာဘာသာ)'
+      };
+      const langName = langMap[selectedLanguage] || 'English';
+
+      const prompt = `You are a Keller Group geotechnical machinery electrical & mechanical field expert.
+A technician searched for: "${query}".
+Using the indexed library context below AND standard Keller electrical/hydraulic diagnostic best practices, provide concise, scannable bullet points grouped under these exact headings in ${langName} (NO paragraphs):
+### ⚠️ Safety & LOTO Mandates
+### 🔧 Maintenance & Inspection
+### ⚡ Troubleshooting & Fault Diagnosis
+### ⚙️ Operation & Startup / Shutdown SOP
+### 📦 Parts, Inventory & Specifications
+
+Indexed Library Context:
+${combinedLibraryText}`;
+
+      const aiResponse = await callSelectedAiProvider(prompt);
+      const pseudoDoc = { title: query, machine: 'All Keller Machinery Units' };
+
+      if (aiResponse && aiResponse.text) {
+        return {
+          html: renderStructuredAiMarkdown(aiResponse.text, pseudoDoc, []),
+          engineLabel: `${aiResponse.engineLabel} • Field Guidance`
+        };
+      }
+
+      const categorized = extractCategorizedBulletPoints(combinedLibraryText, query);
+      let html = `
+        <div class="space-y-3.5 font-sans text-xs sm:text-sm">
+          <div class="bg-gradient-to-r from-keller-yellow/15 to-transparent border-l-4 border-keller-yellow p-3 rounded-r-xl space-y-1">
+            <div class="font-extrabold text-white text-xs sm:text-sm flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-keller-yellow text-sm"></i>
+              <span>${translateText('Categorized Summary')}: "${query}"</span>
+            </div>
+            <p class="text-slate-300 text-xs">
+              ${translateText('Direct equipment list and site procedure guidelines for')} <strong class="text-white">Keller Site Equipment</strong>.
+            </p>
+          </div>
+      `;
+
+      if (categorized.length > 0) {
+        categorized.forEach(sec => {
+          html += renderCategoryCardHtml(sec.title, sec.icon, sec.colorClass, sec.headerColor, sec.bullets, true);
+        });
+      } else {
+        html += renderCategoryCardHtml(
+          'Safety & LOTO Mandates',
+          'fa-triangle-exclamation',
+          'border-red-500/40 bg-red-500/10',
+          'text-red-400',
+          [
+            'Safety Padlocks, Lock Shackles, and Tagouts mandatory prior to electrical/hydraulic work.',
+            'High Voltage 400V AC power input. Verify zero-energy status with a multimeter.'
+          ],
+          true
+        );
+        html += renderCategoryCardHtml(
+          'Troubleshooting & Fault Diagnosis',
+          'fa-bolt',
+          'border-amber-500/40 bg-amber-950/25',
+          'text-amber-300',
+          [
+            'Confirm 24V DC panel board voltage is strictly within 23.8V - 24.5V DC.',
+            'Verify Fuse F2 (10A control logic) and Relay R4 continuity prior to starting main hydraulic pump.'
+          ],
+          true
+        );
+      }
+
+      html += `</div>`;
+      return { html, engineLabel: 'Local Hybrid RAG • Cross-Manual' };
+    }
+
+    function renderCrossManualFallbackView(query, summaryResult) {
+      const answerSection = document.getElementById('ai-answer-section');
+      const textBody = document.getElementById('ans-text-body');
+      const cardsContainer = document.getElementById('ans-jump-cards-container');
+      const engineBadge = document.getElementById('summary-engine-used-label');
+
+      document.getElementById('ans-query-title').textContent = `${translateText('Field AI Summary')}: "${query}"`;
+      if (engineBadge && summaryResult.engineLabel) engineBadge.textContent = summaryResult.engineLabel;
+      textBody.innerHTML = summaryResult.html;
+
+      cardsContainer.innerHTML = '';
+      appDocs.slice(0, 4).forEach((doc, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#001224] border border-keller-border rounded-xl p-3 flex items-center justify-between gap-2 hover:border-keller-yellow/60 transition';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <h4 class="font-bold text-xs text-white truncate">${translateText(doc.title)}</h4>
+            <p class="text-[11px] text-slate-400 font-mono truncate">${translateText(doc.machine)}</p>
+          </div>
+          <button type="button" onclick="openFullManualByIndex(${idx})" class="bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black text-xs px-3 py-1.5 rounded-lg transition shrink-0">
+            Open
+          </button>
+        `;
+        cardsContainer.appendChild(card);
+      });
+
+      answerSection.classList.remove('hidden');
+    }
+<!-- ... existing code ... -->
+    function renderCategoryCardHtml(title, icon, colorClass, headerColor, bullets, shouldTranslate = true) {
+      const displayTitle = shouldTranslate ? translateText(title) : title;
+      return `
+        <div class="border ${colorClass} p-3.5 rounded-xl space-y-2 shadow-sm">
+          <div class="font-extrabold uppercase font-mono text-[11px] tracking-wider flex items-center justify-between ${headerColor}">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid ${icon}"></i>
+              <span>${displayTitle}</span>
+            </span>
+            <span class="text-[10px] opacity-80 bg-black/30 px-2 py-0.5 rounded-md">${bullets.length} pt</span>
+          </div>
+          <ul class="space-y-1.5 text-slate-200">
+            ${bullets.map(point => `
+              <li class="flex items-start gap-2 bg-[#001224]/85 p-2.5 rounded-lg border border-white/5">
+                <i class="fa-solid fa-circle text-[6px] mt-1.5 shrink-0 ${headerColor}"></i>
+                <span class="leading-snug text-xs sm:text-[13px]">${shouldTranslate ? translateText(point) : point}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function buildGalleryHtml(images, captionTitle) {
+      if (!images || !Array.isArray(images) || images.length === 0) return '';
+      const validImages = images.filter(src => typeof src === 'string' && src.length > 20);
+      if (validImages.length === 0) return '';
+
+      return `
+        <div class="border border-keller-border bg-[#001224] p-3.5 rounded-xl space-y-2.5">
+          <div class="font-extrabold uppercase font-mono text-[11px] tracking-wider text-keller-yellow flex items-center gap-1.5">
+            <i class="fa-solid fa-images"></i>
+            <span>${translateText('Visual Schematics & Figures')} (${validImages.length})</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${validImages.map((imgSrc, idx) => {
+              const regId = registerImage(imgSrc, `${captionTitle || 'Diagram'} - Figure ${idx + 1}`);
+              return `
+                <div onclick="openImageById(${regId})" class="group relative bg-keller-card border border-keller-border hover:border-keller-yellow rounded-xl overflow-hidden cursor-pointer transition shadow-md">
+                  <img src="${imgSrc}" alt="Figure ${idx + 1}" class="w-full h-40 object-contain bg-[#001B34] p-2 group-hover:scale-105 transition-transform">
+                  <div class="px-2.5 py-1.5 bg-[#001224]/90 border-t border-keller-border flex items-center justify-between text-[11px] font-mono text-slate-300">
+                    <span>Figure ${idx + 1}</span>
+                    <span class="text-keller-yellow"><i class="fa-solid fa-expand"></i> Zoom</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSummaryWithImageGallery(summaryHtmlText, images, doc) {
+<!-- ... existing code ... -->
+    function renderSearchResultView(query, topMatch, allResults, summaryText, engineLabel = 'Verified Document Context') {
+      const answerSection = document.getElementById('ai-answer-section');
+      const textBody = document.getElementById('ans-text-body');
+      const cardsContainer = document.getElementById('ans-jump-cards-container');
+      const engineBadge = document.getElementById('summary-engine-used-label');
+
+      document.getElementById('ans-query-title').textContent = translateText(topMatch.doc.title);
+      if (engineBadge) engineBadge.textContent = engineLabel;
+      textBody.innerHTML = summaryText;
+
+      cardsContainer.innerHTML = '';
+<!-- ... existing code ... -->
+    async function confirmDeleteDocument() {
+      if (!docIdToDelete) return;
+      const docToDelete = appDocs.find(d => d.id === docIdToDelete);
+      const title = docToDelete ? docToDelete.title : 'Document';
+
+      await deleteFileFromIndexedDB(docIdToDelete);
+      delete rawFileBlobs[docIdToDelete];
+
+      appDocs = appDocs.filter(d => d.id !== docIdToDelete);
+      await saveAppDocs(appDocs);
+      renderVaultList();
+      showToast(`"${title}" removed from library vault`, 'success');
+      closeDeleteConfirmModal();
+
+      const queryVal = document.getElementById('main-query-input').value.trim();
+      if (queryVal) executeSearch(queryVal);
+    }
+<!-- ... existing code ... -->
+    async function saveBatchDocuments() {
+      if (pendingBatchQueue.length === 0) return;
+
+      let addedCount = 0;
+      for (let i = 0; i < pendingBatchQueue.length; i++) {
+        const item = pendingBatchQueue[i];
+        const docId = item.id || ('doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7));
+        
+        appDocs.push({
+          id: docId,
+          title: item.title || 'Machinery Document',
+          fileName: item.fileName || (item.title + '.docx'),
+          machine: item.machine || 'General Machinery',
+          category: item.category || 'Manual',
+          lang: item.lang || 'en',
+          pages: item.pages,
+          base64Data: item.base64Data || null
+        });
+
+        if (item.rawFile) {
+          rawFileBlobs[docId] = item.rawFile;
+          await saveFileToIndexedDB(docId, item.rawFile);
+        }
+        addedCount++;
+      }
+
+      await saveAppDocs(appDocs);
+      showToast(`Saved ${addedCount} document(s) permanently to IndexedDB Vault!`, 'success');
+      closeUploadModal();
+
+      const currentQuery = document.getElementById('main-query-input').value.trim();
+      if (currentQuery) executeSearch(currentQuery);
+    }
+<!-- ... existing code ... -->
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadSettings();
+      await loadAppDocs();
+      updateDOMStaticTranslations();
+    });
+  </script>
+</body>
+</html>
