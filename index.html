@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#001224] text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keller Group - Machinery AI Search & Document Locator (v8)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts - Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Optional Document Parsers (Safely wrapped with fallbacks if offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    try {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    } catch (e) {}
+
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              keller: {
+                navy: '#001B34',
+                dark: '#001224',
+                card: '#082542',
+                border: '#113A66',
+                yellow: '#FFA800',
+                yellowHover: '#E69700',
+                cyan: '#00D2FF'
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #001224; }
+    ::-webkit-scrollbar-thumb { background: #113A66; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1B4D82; }
+
+    @keyframes pulse-keller-target {
+      0%, 100% { border-color: rgba(255, 168, 0, 0.95); background-color: rgba(255, 168, 0, 0.18); }
+      50% { border-color: rgba(0, 210, 255, 0.95); background-color: rgba(0, 210, 255, 0.18); }
+    }
+    .active-pinpoint-line {
+      animation: pulse-keller-target 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased bg-[#001224] text-slate-100">
+
+  <!-- GLOBAL RUNTIME ERROR BANNER (Hidden unless an unexpected JS error occurs) -->
+  <div id="global-error-banner" class="hidden bg-red-900 border-b border-red-500 text-white px-4 py-2 text-xs font-mono flex items-center justify-between z-[90]">
+    <span id="global-error-text">Runtime notice</span>
+    <button type="button" onclick="document.getElementById('global-error-banner').classList.add('hidden')" class="underline font-bold ml-4">Dismiss</button>
+  </div>
+
+  <!-- HEADER NAVIGATION -->
+  <header class="bg-keller-navy border-b border-keller-border sticky top-0 z-30 shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+
+        <!-- Keller Group Brand Logo -->
+        <div class="flex items-center space-x-3 cursor-pointer shrink-0" onclick="resetSearchHome()">
+          <div class="bg-keller-yellow px-3 py-1.5 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <span class="font-black text-base tracking-widest text-[#001B34]">KELLER</span>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-black text-base sm:text-lg tracking-wider text-white">KELLER<span class="text-keller-yellow">GROUP</span></span>
+              <span class="text-[10px] font-mono uppercase bg-keller-yellow/10 text-keller-yellow border border-keller-yellow/30 px-2 py-0.5 rounded-md font-bold">Field AI v8</span>
+            </div>
+            <p class="text-[11px] text-slate-300 font-mono hidden lg:block" data-i18n="tagline">Geotechnical Machinery & Equipment Knowledge Locator</p>
+          </div>
+        </div>
+
+        <!-- Header Controls -->
+        <div class="flex items-center space-x-1.5 sm:space-x-2.5 flex-wrap justify-end">
+          <!-- 7-Language Picker -->
+          <div class="flex items-center gap-1.5 bg-[#001224] border border-keller-border rounded-xl px-2.5 py-1.5">
+            <i class="fa-solid fa-globe text-keller-yellow text-xs"></i>
+            <select id="language-picker" onchange="changeLanguage(this.value)" class="bg-transparent text-xs font-bold text-slate-200 focus:outline-none font-mono cursor-pointer">
+              <option value="en" class="bg-[#001224]">🌐 EN</option>
+              <option value="zh-CN" class="bg-[#001224]">🇨🇳 中文 (ZH)</option>
+              <option value="ta" class="bg-[#001224]">🇮🇳 தமிழ் (TA)</option>
+              <option value="hi" class="bg-[#001224]">🇮🇳 हिन्दी (HI)</option>
+              <option value="bn" class="bg-[#001224]">🇧🇩 বাংলা (BN)</option>
+              <option value="te" class="bg-[#001224]">🇮🇳 తెలుగు (TE)</option>
+              <option value="my" class="bg-[#001224]">🇲🇲 မြန်မာ (MY)</option>
+            </select>
+          </div>
+
+          <!-- Quick Open Manual Dropdown -->
+          <div class="hidden xl:flex items-center gap-1.5 bg-[#001224] border border-keller-border rounded-xl px-2.5 py-1.5">
+            <i class="fa-solid fa-book-open text-keller-yellow text-xs"></i>
+            <select id="header-quick-doc-select" onchange="handleHeaderQuickOpen(this.value)" class="bg-transparent text-xs font-bold text-slate-200 focus:outline-none max-w-[165px] truncate cursor-pointer">
+              <option value="" class="bg-[#001224]">📖 Open Manual...</option>
+            </select>
+          </div>
+
+          <!-- Phone QR Button -->
+          <button type="button" onclick="openQrModal()" class="bg-keller-card hover:bg-slate-800 text-slate-200 border border-keller-border px-2.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="Scan with Phone">
+            <i class="fa-solid fa-qrcode text-keller-yellow"></i>
+            <span class="hidden md:inline" data-i18n="btn_phone_qr">QR</span>
+          </button>
+
+          <!-- AI Engine Settings Button -->
+          <button type="button" onclick="openSettingsModal()" class="bg-keller-card hover:bg-slate-800 text-slate-200 border border-keller-border px-2.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="AI Engine Settings">
+            <i class="fa-solid fa-sliders text-keller-yellow"></i>
+            <span class="hidden lg:inline" id="api-status-label">AI Settings</span>
+          </button>
+
+          <!-- Vault Library Button -->
+          <button type="button" onclick="openDocVaultModal()" class="bg-keller-card hover:bg-slate-800 text-slate-200 border border-keller-border px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-folder-closed text-keller-yellow"></i>
+            <span><span data-i18n="btn_vault">Vault</span> (<span id="vault-count-badge">0</span>)</span>
+          </button>
+
+          <!-- Add Manual / SOP Button -->
+          <button type="button" onclick="openUploadModal()" class="bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 shadow-lg shadow-amber-500/10 active:scale-95 cursor-pointer">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="btn_add_doc">Add Manual / SOP</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex flex-col justify-start">
+
+    <!-- SEARCH HERO CARD -->
+    <section class="bg-keller-card border border-keller-border rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 relative overflow-hidden">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h1 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight" data-i18n="hero_title">
+            Keller Geotechnical AI Locator
+          </h1>
+          <span class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span data-i18n="badge_field_ready">Categorized Field AI Summary</span>
+          </span>
+        </div>
+        <p class="text-slate-300 text-xs sm:text-sm" data-i18n="hero_subtitle">
+          Search Keller SOPs, LOTO inventories, maintenance & troubleshooting manuals for categorized bullet answers or jump to exact pages.
+        </p>
+      </div>
+
+      <form id="main-search-form" onsubmit="handleSearchSubmit(event)" class="space-y-3">
+        <div class="relative flex items-center">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 text-keller-yellow text-base"></i>
+          <input type="text" id="main-query-input" placeholder="e.g. M5 SOP, 24V DC fuse, LOTO Inventory, hydraulic pressure, monthly checklist..." required
+            class="w-full bg-[#001224] border-2 border-keller-border focus:border-keller-yellow rounded-2xl pl-11 pr-36 sm:pr-44 py-4 text-sm sm:text-base text-slate-100 placeholder-slate-400 focus:outline-none transition shadow-inner">
+
+          <button type="submit" class="absolute right-2 bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition shadow-md active:scale-95 cursor-pointer">
+            <span data-i18n="btn_summarize">Summarize & Find</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Quick Sample Query Chips -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <span class="text-[11px] font-mono text-slate-300" data-i18n="quick_searches">Quick searches:</span>
+
+          <button type="button" onclick="setSampleQuery('M5 SOP')" class="bg-[#001224] hover:bg-amber-500/10 hover:border-keller-yellow/50 border border-keller-border text-keller-yellow font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-file-contract text-[10px]"></i>
+            <span data-i18n="chip_m5_sop">M5 SOP & Troubleshooting</span>
+          </button>
+
+          <button type="button" onclick="setSampleQuery('LOTO Inventory')" class="bg-[#001224] hover:bg-red-500/10 hover:border-red-500/50 border border-keller-border text-red-400 font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-boxes-stacked text-[10px]"></i>
+            <span data-i18n="chip_loto_inv">LOTO Inventory List</span>
+          </button>
+
+          <button type="button" onclick="setSampleQuery('LOTO Monthly Checklist')" class="bg-[#001224] hover:bg-emerald-500/10 hover:border-emerald-500/50 border border-keller-border text-emerald-400 font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-list-check text-[10px]"></i>
+            <span data-i18n="chip_loto_audit">LOTO Monthly Audit</span>
+          </button>
+
+          <button type="button" onclick="setSampleQuery('LOTO Flowchart')" class="bg-[#001224] hover:bg-cyan-500/10 hover:border-cyan-500/50 border border-keller-border text-cyan-300 font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-diagram-project text-[10px]"></i>
+            <span data-i18n="chip_loto_flow">LOTO Flowchart</span>
+          </button>
+
+          <button type="button" onclick="setSampleQuery('M5 Daily Maintenance')" class="bg-[#001224] hover:bg-indigo-500/10 hover:border-indigo-500/50 border border-keller-border text-indigo-300 font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-wrench text-[10px]"></i>
+            <span data-i18n="chip_m5_maint">M5 Maintenance Checklist</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SEARCH LOADING INDICATOR -->
+    <div id="search-loading" class="hidden bg-keller-card border border-keller-border rounded-2xl p-8 text-center space-y-4 shadow-xl">
+      <div class="inline-block relative">
+        <div class="w-12 h-12 border-4 border-keller-border border-t-keller-yellow rounded-full animate-spin"></div>
+        <i class="fa-solid fa-diamond absolute inset-0 flex items-center justify-center text-keller-yellow text-xs"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-white" data-i18n="loading_title">Extracting Field Instructions & Inventory Quantities...</h3>
+        <p class="text-xs text-slate-300 mt-1" data-i18n="loading_subtitle">Generating categorized bullet points for mechanics & electricians...</p>
+      </div>
+    </div>
+
+    <!-- AI CATEGORIZED ANSWER & PAGE JUMP SECTION -->
+    <section id="ai-answer-section" class="hidden space-y-6">
+      <div class="bg-keller-card border border-keller-border rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-keller-border">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-keller-yellow/10 border border-keller-yellow/30 text-keller-yellow flex items-center justify-center text-base font-bold shadow-sm shrink-0">
+              <i class="fa-solid fa-bolt"></i>
+            </span>
+            <div>
+              <h2 id="ans-query-title" class="text-base sm:text-lg font-extrabold text-white">Field AI Summary</h2>
+              <span class="text-xs text-emerald-400 font-mono font-semibold flex items-center gap-1 mt-0.5">
+                <i class="fa-solid fa-check-circle"></i>
+                <span data-i18n="badge_simple_steps">Categorized Actionable Field Points</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-[#001224] border border-emerald-500/40 px-3 py-1 rounded-xl text-xs font-mono flex items-center gap-2 text-emerald-400 shrink-0">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+            <span id="summary-engine-used-label">Built-in Field AI • Categorized</span>
+          </div>
+        </div>
+
+        <!-- Categorized Bullet Points Container -->
+        <div id="ans-text-body" class="space-y-4"></div>
+
+        <!-- Matching Documents & Direct Page Jump Cards -->
+        <div class="space-y-3 pt-3 border-t border-keller-border">
+          <h4 class="text-xs font-mono font-bold text-keller-yellow uppercase tracking-wider flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-book-open"></i>
+              <span data-i18n="label_open_manual_jump">Open Full Manual or Jump to Page:</span>
+            </span>
+            <span class="text-[11px] text-slate-300 font-normal" data-i18n="label_select_section">Select a matching manual below</span>
+          </h4>
+
+          <div id="ans-jump-cards-container" class="grid grid-cols-1 gap-2.5"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: INTERACTIVE DOCUMENT READER                                    -->
+  <!-- ======================================================================= -->
+  <div id="doc-reader-modal" class="fixed inset-0 z-50 bg-[#001224]/95 backdrop-blur-md hidden flex flex-col">
+    <!-- Reader Header Bar -->
+    <div class="bg-keller-navy border-b border-keller-border px-4 py-3 flex items-center justify-between z-10 shrink-0 flex-wrap gap-2">
+      <div class="flex items-center space-x-3 min-w-0">
+        <div class="p-2.5 bg-keller-yellow/10 border border-keller-yellow/30 text-keller-yellow rounded-xl text-base shrink-0">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div class="min-w-0">
+          <h3 id="reader-doc-title" class="font-bold text-white text-sm sm:text-base truncate max-w-xs sm:max-w-md">Document</h3>
+          <p class="text-xs text-slate-300 flex items-center gap-2">
+            <span>
+              <span data-i18n="reader_viewing">Viewing</span>
+              <strong class="text-white"><span data-i18n="reader_page">Page</span> <span id="reader-current-page" class="text-keller-yellow font-mono font-bold">1</span></strong>
+              <span data-i18n="reader_of">of</span> <span id="reader-total-pages" class="font-mono">1</span>
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <!-- In-Reader Search Filter -->
+      <div class="hidden lg:flex items-center gap-2 bg-[#001224] border border-keller-border rounded-xl px-3 py-1.5 max-w-xs w-full">
+        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+        <input type="text" id="reader-search-input" onkeyup="handleInReaderSearch(this.value)" placeholder="Filter inside document..."
+               class="bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none w-full font-mono">
+      </div>
+
+      <!-- Reader Navigation Controls -->
+      <div class="flex items-center space-x-2 shrink-0">
+        <button type="button" onclick="downloadActiveDoc()" class="bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+          <i class="fa-solid fa-file-arrow-down"></i>
+          <span class="hidden sm:inline" data-i18n="btn_download_file">Download</span>
+        </button>
+
+        <button type="button" onclick="changeFontSize(-1)" class="bg-[#001224] hover:bg-slate-800 border border-keller-border text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">A-</button>
+        <button type="button" onclick="changeFontSize(1)" class="bg-[#001224] hover:bg-slate-800 border border-keller-border text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">A+</button>
+
+        <button type="button" onclick="navigatePage(-1)" class="bg-[#001224] hover:bg-slate-800 border border-keller-border px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-chevron-left"></i> <span data-i18n="btn_prev">Prev</span>
+        </button>
+
+        <div class="flex items-center gap-1 bg-[#001224] border border-keller-border px-2 py-1 rounded-lg">
+          <select id="reader-page-select" onchange="jumpToSelectedPage(this.value)" class="bg-transparent text-keller-yellow font-mono font-bold text-xs focus:outline-none cursor-pointer"></select>
+        </div>
+
+        <button type="button" onclick="navigatePage(1)" class="bg-[#001224] hover:bg-slate-800 border border-keller-border px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+          <span data-i18n="btn_next">Next</span> <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <button type="button" onclick="closeDocumentReader()" class="bg-slate-800 hover:bg-red-500/20 hover:text-red-400 border border-slate-700 text-slate-300 p-2 rounded-xl text-sm transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Reader Body -->
+    <div class="flex-1 bg-[#001224] overflow-hidden flex flex-col md:flex-row">
+      <!-- Left Sidebar Index -->
+      <div class="w-full md:w-64 bg-keller-navy/80 border-r border-keller-border p-4 overflow-y-auto hidden md:block shrink-0 space-y-3">
+        <h4 class="text-xs font-mono font-bold uppercase text-slate-300 flex items-center justify-between">
+          <span data-i18n="reader_index_title">Document Index & Pages</span>
+          <i class="fa-solid fa-book-bookmark text-keller-yellow"></i>
+        </h4>
+        <div id="reader-pages-sidebar" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Main Page Viewport -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 flex flex-col items-center">
+        <div class="max-w-4xl w-full bg-keller-card border border-keller-border rounded-2xl shadow-2xl p-5 sm:p-8 space-y-5">
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-keller-border pb-4 text-xs font-mono text-slate-400">
+            <span class="uppercase font-bold tracking-wider text-slate-300" data-i18n="reader_brand">KELLER GROUP INTERACTIVE DOCUMENT READER</span>
+            <span class="bg-keller-yellow/10 border border-keller-yellow/30 text-keller-yellow px-2.5 py-1 rounded-lg font-bold">
+              <span data-i18n="reader_page">PAGE</span> <span id="reader-stamp-page">1</span>
+            </span>
+          </div>
+
+          <!-- Concise AI Bullets vs Full Original Text Toggle -->
+          <div class="bg-[#001224] border border-keller-border p-2 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-[11px] font-mono text-slate-300 pl-2 flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-keller-yellow"></i>
+              <span data-i18n="reader_mode_label">Reading Mode:</span>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button type="button" id="mode-btn-concise" onclick="setReaderViewMode('concise')"
+                      class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-keller-yellow text-keller-dark shadow-md cursor-pointer">
+                <i class="fa-solid fa-bolt"></i>
+                <span data-i18n="mode_concise">✨ AI Categorized Bullet Summary</span>
+              </button>
+              <button type="button" id="mode-btn-raw" onclick="setReaderViewMode('raw')"
+                      class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-transparent text-slate-400 hover:text-white cursor-pointer">
+                <i class="fa-solid fa-file-lines"></i>
+                <span data-i18n="mode_raw">📄 Full Original Page Text</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="reader-page-content" class="space-y-5 text-sm text-slate-200 leading-relaxed w-full"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: VAULT LIBRARY MODAL                                            -->
+  <!-- ======================================================================= -->
+  <div id="vault-modal" class="fixed inset-0 z-50 bg-[#001224]/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-keller-card border border-keller-border rounded-2xl w-full max-w-3xl p-5 sm:p-6 space-y-4 shadow-2xl relative max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-keller-border pb-3 shrink-0 flex-wrap gap-2">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-box-archive text-keller-yellow"></i>
+          <span data-i18n="vault_modal_title">Uploaded Keller Machinery Library</span>
+        </h3>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="closeDocVaultModal(); openUploadModal();" class="bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="btn_add_doc">Add Files</span>
+          </button>
+          <button type="button" onclick="exportVaultBackup()" class="bg-[#001224] hover:bg-slate-800 text-keller-yellow border border-keller-border px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-download"></i>
+            <span data-i18n="btn_export_backup">Backup JSON</span>
+          </button>
+          <label class="bg-[#001224] hover:bg-slate-800 text-cyan-300 border border-keller-border px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-upload"></i>
+            <span data-i18n="btn_import_backup">Restore</span>
+            <input type="file" accept=".json" class="hidden" onchange="importVaultBackup(this)">
+          </label>
+          <button type="button" onclick="openLibraryResetModal('reset')" class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span data-i18n="btn_reset_defaults">Reset Defaults</span>
+          </button>
+          <button type="button" onclick="openLibraryResetModal('clear')" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-trash-can"></i>
+            <span data-i18n="btn_clear_all">Clear All</span>
+          </button>
+          <button type="button" onclick="closeDocVaultModal()" class="text-slate-300 hover:text-white ml-1 p-1 cursor-pointer">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="vault-list-container" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: UPLOAD / ADD MANUALS & SOP MODAL                               -->
+  <!-- ======================================================================= -->
+  <div id="upload-modal" class="fixed inset-0 z-50 bg-[#001224]/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-keller-card border border-keller-border rounded-2xl w-full max-w-3xl p-5 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-keller-border pb-3 shrink-0 flex-wrap gap-2">
+        <div class="flex items-center space-x-2">
+          <button type="button" onclick="switchUploadTab('file')" id="upload-tab-file-btn" class="text-xs font-extrabold px-3 py-1.5 rounded-lg border border-keller-yellow/50 bg-keller-yellow/10 text-keller-yellow flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-file-circle-plus"></i>
+            <span data-i18n="tab_upload_file">Upload Files (PDF, Word, Excel, Images)</span>
+          </button>
+          <button type="button" onclick="switchUploadTab('survey')" id="upload-tab-survey-btn" class="text-xs font-extrabold px-3 py-1.5 rounded-lg border border-keller-border bg-[#001224] text-slate-300 flex items-center gap-1.5 hover:text-white cursor-pointer">
+            <i class="fa-solid fa-paste text-indigo-400"></i>
+            <span data-i18n="tab_paste_text">Paste Text / SOP</span>
+          </button>
+        </div>
+        <button type="button" onclick="closeUploadModal()" class="text-slate-300 hover:text-white p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- TAB A: FILE UPLOAD -->
+      <div id="upload-tab-file-body" class="space-y-3 shrink-0">
+        <input type="file" id="file-input" class="hidden" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.txt,.md,.png,.jpg,.jpeg,.svg" onchange="handleFileSelect(this)">
+
+        <div id="upload-dropzone"
+             ondragover="handleDragOver(event)"
+             ondragleave="handleDragLeave(event)"
+             ondrop="handleFileDrop(event)"
+             onclick="triggerFilePicker()"
+             class="border-2 border-dashed border-keller-border hover:border-keller-yellow/70 rounded-xl p-7 text-center cursor-pointer transition bg-[#001224]/80 group">
+          <i class="fa-solid fa-folder-plus text-keller-yellow text-4xl mb-2.5 group-hover:scale-110 transition-transform"></i>
+          <p class="text-sm sm:text-base font-bold text-slate-200" data-i18n="dropzone_title">Click Here to Browse Files or Drag & Drop Documents</p>
+          <p class="text-xs text-slate-300 mt-1.5" data-i18n="dropzone_subtitle">Supports PDFs (.pdf), Word (.docx), Excel (.xlsx), Images (.png, .jpg), SOPs & Schematics</p>
+        </div>
+      </div>
+
+      <!-- TAB B: PASTE TEXT / SOP -->
+      <div id="upload-tab-survey-body" class="hidden space-y-3 shrink-0">
+        <div class="bg-indigo-950/30 border border-indigo-500/30 rounded-xl p-4 space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-mono text-slate-300 uppercase mb-1" data-i18n="survey_doc_title">Document Title</label>
+              <input type="text" id="survey-title-input" placeholder="e.g. M5 Hydraulic Fault SOP"
+                     class="w-full bg-[#001224] border border-keller-border rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-keller-yellow">
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-slate-300 uppercase mb-1" data-i18n="survey_machine_model">Machine Model</label>
+              <input type="text" id="survey-machine-input" placeholder="e.g. M5 Machine Unit" value="M5 Machine Unit"
+                     class="w-full bg-[#001224] border border-keller-border rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-keller-yellow">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono text-slate-300 uppercase mb-1" data-i18n="survey_content_label">Content / Instructions Text</label>
+            <textarea id="survey-content-input" rows="4" placeholder="Paste SOP steps, maintenance checklist, or troubleshooting guide here..."
+                      class="w-full bg-[#001224] border border-keller-border rounded-lg p-3 text-xs font-mono text-slate-100 focus:outline-none focus:border-keller-yellow"></textarea>
+          </div>
+          <button type="button" onclick="addSurveyToQueue()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span data-i18n="btn_add_to_queue">Add Document to Queue</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PARSING PROGRESS BAR -->
+      <div id="upload-processing-indicator" class="hidden bg-[#001224] border border-keller-yellow/40 rounded-xl p-3 flex items-center justify-center gap-3 text-xs font-mono text-keller-yellow shrink-0">
+        <i class="fa-solid fa-circle-notch animate-spin text-base"></i>
+        <span id="upload-processing-text" data-i18n="upload_processing">Parsing document pages...</span>
+      </div>
+
+      <!-- BATCH CONTROLS BAR -->
+      <div id="batch-controls-bar" class="hidden bg-[#001224] border border-keller-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <span class="text-slate-300 font-bold">
+          <span data-i18n="batch_queue_label">Batch Queue:</span>
+          <span id="batch-queue-count" class="text-keller-yellow font-mono font-extrabold">0</span>
+          <span data-i18n="items_selected">item(s) ready</span>
+        </span>
+        <div class="flex items-center gap-2">
+          <input type="text" id="batch-default-machine" placeholder="Apply Machine Model to All..."
+                 class="bg-keller-card border border-keller-border rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-keller-yellow w-52">
+          <button type="button" onclick="applyBatchMachineToAll()" class="bg-slate-800 hover:bg-slate-700 text-keller-yellow px-3 py-1.5 rounded-lg font-bold border border-slate-700 transition cursor-pointer" data-i18n="btn_apply_all">
+            Apply All
+          </button>
+        </div>
+      </div>
+
+      <!-- QUEUED FILES LIST -->
+      <div id="upload-queue-container" class="flex-1 overflow-y-auto space-y-2.5 pr-1 min-h-[100px]"></div>
+
+      <!-- UPLOAD FOOTER ACTIONS -->
+      <div class="flex justify-end space-x-2 pt-3 border-t border-keller-border shrink-0">
+        <button type="button" onclick="closeUploadModal()" class="px-4 py-2 bg-[#001224] text-slate-300 rounded-xl text-xs font-bold hover:bg-slate-800 transition cursor-pointer" data-i18n="btn_cancel">Cancel</button>
+        <button type="button" id="submit-batch-btn" onclick="saveBatchDocuments()" disabled class="px-5 py-2 bg-slate-800 text-slate-400 font-bold rounded-xl text-xs cursor-not-allowed transition flex items-center gap-2">
+          <i class="fa-solid fa-layer-group"></i>
+          <span id="submit-batch-text" data-i18n="btn_index_all">Index All Documents</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: DELETE / CLEAR CONFIRMATION MODAL (z-[70] ALWAYS ON TOP)       -->
+  <!-- ======================================================================= -->
+  <div id="delete-confirm-modal" class="fixed inset-0 z-[70] bg-[#001224]/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-keller-card border border-keller-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl relative">
+      <div class="flex items-center space-x-3 text-red-400">
+        <div class="p-3 bg-red-500/10 border border-red-500/30 rounded-xl shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        </div>
+        <div>
+          <h3 id="delete-modal-heading" class="font-bold text-base text-white" data-i18n="delete_modal_title">Delete Document?</h3>
+          <p class="text-xs text-slate-300" data-i18n="delete_modal_subtitle">This action cannot be undone.</p>
+        </div>
+      </div>
+      <p id="delete-modal-body" class="text-xs text-slate-300 leading-relaxed">
+        Are you sure you want to remove <strong id="delete-doc-title" class="text-white"></strong> from your library vault?
+      </p>
+      <div class="flex items-center justify-end space-x-3 pt-2">
+        <button type="button" onclick="closeDeleteConfirmModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition cursor-pointer" data-i18n="btn_cancel">Cancel</button>
+        <button type="button" id="confirm-delete-action-btn" onclick="confirmDeleteDocument()" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-lg cursor-pointer">
+          <i class="fa-solid fa-trash-can"></i>
+          <span id="confirm-delete-btn-label" data-i18n="btn_delete_permanently">Delete Permanently</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 5: AI ENGINE SETTINGS MODAL                                       -->
+  <!-- ======================================================================= -->
+  <div id="settings-modal" class="fixed inset-0 z-50 bg-[#001224]/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-keller-card border border-keller-border rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl relative">
+      <div class="flex items-center justify-between border-b border-keller-border pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-keller-yellow"></i>
+          <span data-i18n="settings_title">AI Engine & Accuracy Settings</span>
+        </h3>
+        <button type="button" onclick="closeSettingsModal()" class="text-slate-300 hover:text-white p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-emerald-200 text-[11px] leading-relaxed">
+          <strong class="text-emerald-400">Built-in Local Hybrid Field AI Active:</strong> Summarizes and categorizes manuals instantaneously with zero API keys required. Optionally add a Gemini, Claude, or OpenAI key below for cloud AI enhancement.
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block font-bold text-white uppercase font-mono text-[11px]" data-i18n="settings_provider_label">AI Reasoning Provider</label>
+          <select id="engine-provider-select" onchange="toggleProviderInput()" class="w-full bg-[#001224] border border-keller-border rounded-xl px-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-keller-yellow">
+            <option value="local">Built-in Local Hybrid Field AI (Default • Instant • 100% Offline)</option>
+            <option value="gemini">Google Gemini 2.5 Flash (+ Built-in Fallback)</option>
+            <option value="claude">Anthropic Claude 3.5 Sonnet (+ Built-in Fallback)</option>
+            <option value="openai">OpenAI GPT-4o-mini (+ Built-in Fallback)</option>
+          </select>
+        </div>
+
+        <div id="gemini-key-container" class="hidden space-y-1.5">
+          <label class="block font-bold text-white uppercase font-mono text-[11px]">Google Gemini API Key</label>
+          <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..."
+                 class="w-full bg-[#001224] border border-keller-border rounded-xl px-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-keller-yellow font-mono">
+        </div>
+
+        <div id="claude-key-container" class="hidden space-y-1.5">
+          <label class="block font-bold text-white uppercase font-mono text-[11px]">Anthropic Claude API Key</label>
+          <input type="password" id="claude-api-key-input" placeholder="sk-ant-..."
+                 class="w-full bg-[#001224] border border-keller-border rounded-xl px-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-keller-yellow font-mono">
+        </div>
+
+        <div id="openai-key-container" class="hidden space-y-1.5">
+          <label class="block font-bold text-white uppercase font-mono text-[11px]">OpenAI API Key</label>
+          <input type="password" id="openai-api-key-input" placeholder="sk-..."
+                 class="w-full bg-[#001224] border border-keller-border rounded-xl px-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-keller-yellow font-mono">
+        </div>
+
+        <div class="pt-2 flex justify-end space-x-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl font-bold hover:bg-slate-700 cursor-pointer" data-i18n="btn_cancel">Cancel</button>
+          <button type="button" onclick="saveSettings()" class="px-5 py-2 bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black rounded-xl shadow-lg cursor-pointer" data-i18n="btn_save_settings">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 6: MOBILE QR MODAL & IMAGE LIGHTBOX                               -->
+  <!-- ======================================================================= -->
+  <div id="qr-modal" class="fixed inset-0 z-50 bg-[#001224]/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-keller-card border border-keller-border rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-2xl relative text-center">
+      <div class="flex items-center justify-between border-b border-keller-border pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-qrcode text-keller-yellow"></i>
+          <span data-i18n="qr_title">Scan with Mobile Phone</span>
+        </h3>
+        <button type="button" onclick="closeQrModal()" class="text-slate-300 hover:text-white p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div id="qr-file-warning" class="text-left bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl space-y-1 text-xs">
+          <div class="font-bold text-amber-300"><i class="fa-solid fa-triangle-exclamation"></i> Local File Notice</div>
+          <p class="text-[11px] text-slate-300">Phones cannot open <code class="text-keller-yellow">file:///</code> paths directly. Enter your Wi-Fi IP or hosted URL below.</p>
+        </div>
+
+        <input type="text" id="qr-custom-url-input" oninput="updateQrCodeFromInput(this.value)" placeholder="http://192.168.1.50:5500"
+               class="w-full bg-[#001224] border border-keller-border focus:border-keller-yellow rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none">
+
+        <div class="bg-white p-4 rounded-2xl inline-flex items-center justify-center mx-auto min-h-[180px]" id="qrcode-canvas-container"></div>
+        <p class="text-[11px] font-mono text-slate-300 break-all bg-[#001224] p-2 rounded-xl border border-keller-border" id="qr-target-url-label"></p>
+      </div>
+
+      <button type="button" onclick="closeQrModal()" class="w-full py-2 bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black rounded-xl text-xs transition cursor-pointer" data-i18n="btn_done">Done</button>
+    </div>
+  </div>
+
+  <div id="image-lightbox-modal" class="fixed inset-0 z-[65] bg-[#001224]/90 backdrop-blur-md hidden flex flex-col items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full bg-keller-card border border-keller-border rounded-2xl p-4 space-y-3 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-keller-border pb-2 shrink-0">
+        <h4 id="lightbox-title" class="font-bold text-sm text-white flex items-center gap-2">
+          <i class="fa-solid fa-image text-keller-yellow"></i>
+          <span>Extracted Machinery Diagram</span>
+        </h4>
+        <button type="button" onclick="closeImageLightbox()" class="text-slate-300 hover:text-white p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto flex items-center justify-center bg-[#001224] p-2 rounded-xl border border-keller-border min-h-[250px]">
+        <img id="lightbox-image" src="" alt="Extracted Figure" class="max-h-[70vh] w-auto object-contain rounded-lg">
+      </div>
+      <div class="flex justify-end pt-1 shrink-0">
+        <button type="button" onclick="closeImageLightbox()" class="px-4 py-2 bg-slate-800 text-slate-200 text-xs font-bold rounded-xl cursor-pointer" data-i18n="btn_close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER (z-[80]) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[80] space-y-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN APPLICATION JAVASCRIPT ENGINE (v8 - SYNCHRONOUS-FIRST STATE)       -->
+  <!-- ======================================================================= -->
+  <script>
+    // 1. GLOBAL ERROR CATCHER (Never lets UI fail silently)
+    window.addEventListener('error', function(event) {
+      const msg = event && event.message ? event.message : 'Unexpected script error';
+      console.error('Keller Locator Error:', event.error || msg);
+      const banner = document.getElementById('global-error-banner');
+      const textEl = document.getElementById('global-error-text');
+      if (banner && textEl) {
+        textEl.textContent = 'System Notice: ' + msg;
+        banner.classList.remove('hidden');
+      }
+      const loading = document.getElementById('search-loading');
+      if (loading) loading.classList.add('hidden');
+    });
+
+    // 2. STORAGE KEYS & GLOBAL STATE
+    const VAULT_STORAGE_KEY = 'keller_vault_v8';
+    const DELETED_DEFAULTS_KEY = 'keller_deleted_defaults_v8';
+    const EMPTY_VAULT_FLAG_KEY = 'keller_vault_empty_v8';
+    const API_KEY_STORAGE_KEY = 'keller_gemini_key_v8';
+    const OPENAI_KEY_STORAGE_KEY = 'keller_openai_key_v8';
+    const CLAUDE_KEY_STORAGE_KEY = 'keller_claude_key_v8';
+    const ENGINE_PROVIDER_KEY = 'keller_engine_provider_v8';
+
+    const IDB_NAME = 'KellerDocsDB_v8';
+    const IDB_STORE = 'raw_files';
+
+    let appDocs = [];
+    let pendingBatchQueue = [];
+    let rawFileBlobs = {};
+    let activeReaderDoc = null;
+    let activeReaderPageNum = 1;
+    let activePinpointText = '';
+    let readerViewMode = 'concise';
+    let currentFontSize = 14;
+    let selectedLanguage = 'en';
+
+    let deleteModalMode = 'single'; // 'single' | 'clear' | 'reset'
+    let deleteTargetIndex = -1;
+
+    let userGeminiApiKey = '';
+    let userOpenAiApiKey = '';
+    let userClaudeApiKey = '';
+    let engineProvider = 'local';
+
+    // 3. 7-LANGUAGE TRANSLATION DICTIONARIES
+    const UI_TRANSLATIONS = {
+      'zh-CN': {
+        tagline: '地基工程机械与设备知识定位系统',
+        btn_phone_qr: '二维码',
+        btn_vault: '文档库',
+        btn_add_doc: '添加手册 / SOP',
+        btn_export_backup: '导出备份',
+        btn_import_backup: '恢复',
+        btn_reset_defaults: '恢复默认',
+        btn_clear_all: '清空全部',
+        hero_title: 'Keller 地基 AI 定位器',
+        badge_field_ready: '现场即用 AI 分类摘要',
+        hero_subtitle: '搜索 Keller SOP、LOTO 清单、维修与故障排除手册，按类别获取简明要点或跳转至确切页面。',
+        btn_summarize: '分类总结并查找',
+        quick_searches: '快捷搜索：',
+        chip_m5_sop: 'M5 操作与故障排除',
+        chip_loto_inv: 'LOTO 库存清单',
+        chip_loto_audit: 'LOTO 月度审计',
+        chip_loto_flow: 'LOTO 流程图',
+        chip_m5_maint: 'M5 日常维护清单',
+        loading_title: '正在按类别提取维修、故障排除及安全要点...',
+        loading_subtitle: '正在将长文档拆分为简明工程要点...',
+        badge_simple_steps: '按类别整理的简明现场要点',
+        label_open_manual_jump: '打开完整手册或跳转至页面：',
+        label_select_section: '在下方选择匹配手册',
+        reader_viewing: '正在查看',
+        reader_page: '页面',
+        reader_of: '/',
+        btn_download_file: '下载',
+        btn_prev: '上一页',
+        btn_next: '下一页',
+        reader_index_title: '文档索引与页面',
+        reader_brand: 'KELLER 集团交互式文档阅读器',
+        reader_mode_label: '阅读模式：',
+        mode_concise: '✨ AI 分类要点摘要',
+        mode_raw: '📄 完整原始页面文本',
+        vault_modal_title: '已上传的 Keller 机械库',
+        tab_upload_file: '上传文件 (PDF, Word, Excel, 图片)',
+        tab_paste_text: '粘贴文本 / SOP',
+        dropzone_title: '点击此处浏览文件或拖放文档',
+        dropzone_subtitle: '支持 PDF (.pdf)、Word (.docx)、Excel (.xlsx)、图片 (.png, .jpg)、SOP 及示意图',
+        survey_doc_title: '文档标题',
+        survey_machine_model: '机械型号',
+        survey_content_label: '内容 / 说明文本',
+        btn_add_to_queue: '添加文档至队列',
+        upload_processing: '正在解析文档页面...',
+        batch_queue_label: '批量队列：',
+        items_selected: '项已就绪',
+        btn_apply_all: '全部应用',
+        btn_index_all: '索引所有文档',
+        delete_modal_title: '删除文档？',
+        delete_modal_subtitle: '此操作无法撤销。',
+        btn_cancel: '取消',
+        btn_delete_permanently: '永久删除',
+        settings_title: 'AI 引擎与精度设置',
+        settings_provider_label: 'AI 推理提供商',
+        btn_save_settings: '保存设置',
+        qr_title: '手机扫码',
+        btn_done: '完成',
+        btn_close: '关闭'
+      },
+      'ta': {
+        tagline: 'புவித்தொழில்நுட்ப இயந்திரங்கள் மற்றும் உபகரணங்களின் அறிவு கண்டுபிடிப்பான்',
+        btn_phone_qr: 'QR',
+        btn_vault: 'தொகுப்பு',
+        btn_add_doc: 'சேர் Manual / SOP',
+        btn_export_backup: 'காப்புப்பிரதி',
+        btn_import_backup: 'மீட்டமை',
+        btn_reset_defaults: 'இயல்புநிலை',
+        btn_clear_all: 'அனைத்தும் நீக்கு',
+        hero_title: 'Keller புவித்தொழில்நுட்ப AI தேடலி',
+        badge_field_ready: 'வகைப்படுத்தப்பட்ட AI சுருக்கம்',
+        hero_subtitle: 'Keller SOPs, பராமரிப்பு, பழுது நீக்குதல் மற்றும் LOTO பட்டியல்களை வகை வாரியாகக் காண்க.',
+        btn_summarize: 'சுருக்கி காண்க',
+        quick_searches: 'விரைவுத் தேடல்கள்:',
+        chip_m5_sop: 'M5 SOP & பழுது நீக்கம்',
+        chip_loto_inv: 'LOTO பொருட்கள் பட்டியல்',
+        chip_loto_audit: 'LOTO மாத தணிக்கை',
+        chip_loto_flow: 'LOTO வரைபடம்',
+        chip_m5_maint: 'M5 தினசரி பராமரிப்பு',
+        loading_title: 'வகை வாரியாக முக்கிய குறிப்புகள் எடுக்கப்படுகின்றன...',
+        loading_subtitle: 'சுருக்கமான புள்ளிகள் உருவாக்கப்படுகின்றன...',
+        badge_simple_steps: 'வகை வாரியான எளிய செயல்பாட்டு படிகள்',
+        label_open_manual_jump: 'முழு கையேட்டைத் திற அல்லது பக்கத்திற்குச் செல்:',
+        label_select_section: 'கீழே உள்ள கையேட்டைத் தேர்ந்தெடுக்கவும்',
+        reader_viewing: 'பார்க்கிறது',
+        reader_page: 'பக்கம்',
+        reader_of: '/',
+        btn_download_file: 'பதிவிறக்கு',
+        btn_prev: 'முந்தைய',
+        btn_next: 'அடுத்த',
+        reader_index_title: 'ஆவண பொருளடக்கம்',
+        reader_brand: 'KELLER குழும ஆவண வாசிப்பான்',
+        reader_mode_label: 'வாசிப்பு முறை:',
+        mode_concise: '✨ AI வகைப்படுத்தப்பட்ட சுருக்கம்',
+        mode_raw: '📄 முழு ஆவண உரை',
+        vault_modal_title: 'பதிவேற்றப்பட்ட Keller ஆவணங்கள்',
+        tab_upload_file: 'கோப்புகளைப் பதிவேற்று (PDF, Word, Excel, படங்கள்)',
+        tab_paste_text: 'உரையை ஒட்டு / SOP',
+        dropzone_title: 'கோப்புகளைத் தேர்ந்தெடுக்க இங்கே கிளிக் செய்யவும்',
+        dropzone_subtitle: 'PDF, Word, Excel, மற்றும் படங்களை ஆதரிக்கிறது',
+        survey_doc_title: 'ஆவணத் தலைப்பு',
+        survey_machine_model: 'இயந்திர வகை',
+        survey_content_label: 'உள்ளடக்கம்',
+        btn_add_to_queue: 'வரிசையில் சேர்',
+        upload_processing: 'ஆவணம் பகுப்பாய்வு செய்யப்படுகிறது...',
+        batch_queue_label: 'வரிசை நிலை:',
+        items_selected: 'தயாராக உள்ளது',
+        btn_apply_all: 'அனைத்திற்கும் பயன்படுத்து',
+        btn_index_all: 'அனைத்தையும் அட்டவணைப்படுத்து',
+        delete_modal_title: 'ஆவணத்தை நீக்கவா?',
+        delete_modal_subtitle: 'இந்தச் செயலை மீட்டெடுக்க முடியாது.',
+        btn_cancel: 'ரத்து செய்',
+        btn_delete_permanently: 'நிரந்தரமாக நீக்கு',
+        settings_title: 'AI அமைப்புகள்',
+        settings_provider_label: 'AI அமைப்பு',
+        btn_save_settings: 'சேமி',
+        qr_title: 'மொபைல் ஸ்கேன்',
+        btn_done: 'முடிந்தது',
+        btn_close: 'மூடு'
+      },
+      'hi': {
+        tagline: 'जियोटेक्निकल मशीनरी और उपकरण ज्ञान लोकेटर',
+        btn_phone_qr: 'QR',
+        btn_vault: 'वॉल्ट',
+        btn_add_doc: 'मैनुअल / SOP जोड़ें',
+        btn_export_backup: 'बैकअप',
+        btn_import_backup: 'रीस्टोर',
+        btn_reset_defaults: 'डिफ़ॉल्ट रीसेट',
+        btn_clear_all: 'सब हटाएं',
+        hero_title: 'Keller जियोटेक्निकल AI लोकेटर',
+        badge_field_ready: 'श्रेणी-वार AI सारांश',
+        hero_subtitle: 'Keller SOPs, रखरखाव, समस्या निवारण और LOTO सूची को श्रेणी-वार बुलेट पॉइंट में देखें।',
+        btn_summarize: 'सारांशित करें और खोजें',
+        quick_searches: 'त्वरित खोज:',
+        chip_m5_sop: 'M5 SOP और समस्या निवारण',
+        chip_loto_inv: 'LOTO इन्वेंट्री सूची',
+        chip_loto_audit: 'LOTO मासिक ऑडिट',
+        chip_loto_flow: 'LOTO फ्लोचार्ट',
+        chip_m5_maint: 'M5 दैनिक रखरखाव',
+        loading_title: 'रखरखाव, समस्या निवारण और सुरक्षा बिंदु निकाले जा रहे हैं...',
+        loading_subtitle: 'दस्तावेज़ों को स्पष्ट बुलेट पॉइंट में बदला जा रहा है...',
+        badge_simple_steps: 'श्रेणी-वार सरल फील्ड चरण',
+        label_open_manual_jump: 'पूरा मैनुअल खोलें या पेज पर जाएं:',
+        label_select_section: 'नीचे मैनुअल चुनें',
+        reader_viewing: 'देख रहे हैं',
+        reader_page: 'पेज',
+        reader_of: 'का',
+        btn_download_file: 'डाउनलोड',
+        btn_prev: 'पिछला',
+        btn_next: 'अगला',
+        reader_index_title: 'दस्तावेज़ अनुक्रमणिका',
+        reader_brand: 'KELLER समूह दस्तावेज़ रीडर',
+        reader_mode_label: 'पठन मोड:',
+        mode_concise: '✨ AI श्रेणी-वार सारांश',
+        mode_raw: '📄 मूल पेज टेक्स्ट',
+        vault_modal_title: 'अपलोड किए गए Keller दस्तावेज़',
+        tab_upload_file: 'फाइलें अपलोड करें (PDF, Word, Excel, छवियां)',
+        tab_paste_text: 'टेक्स्ट / SOP पेस्ट करें',
+        dropzone_title: 'फाइलें चुनने के लिए यहां क्लिक करें',
+        dropzone_subtitle: 'PDF, Word, Excel और छवियों का समर्थन करता है',
+        survey_doc_title: 'दस्तावेज़ शीर्षक',
+        survey_machine_model: 'मशीन मॉडल',
+        survey_content_label: 'सामग्री',
+        btn_add_to_queue: 'कतार में जोड़ें',
+        upload_processing: 'दस्तावेज़ प्रोसेस हो रहा है...',
+        batch_queue_label: 'कतार की स्थिति:',
+        items_selected: 'तैयार हैं',
+        btn_apply_all: 'सभी पर लागू करें',
+        btn_index_all: 'सभी इंडेक्स करें',
+        delete_modal_title: 'दस्तावेज़ हटाएं?',
+        delete_modal_subtitle: 'यह क्रिया पूर्ववत नहीं की जा सकती।',
+        btn_cancel: 'रद्द करें',
+        btn_delete_permanently: 'स्थायी रूप से हटाएं',
+        settings_title: 'AI इंजन सेटिंग्स',
+        settings_provider_label: 'AI प्रदाता',
+        btn_save_settings: 'सेटिंग्स सहेजें',
+        qr_title: 'मोबाइल स्कैन',
+        btn_done: 'संपन्न',
+        btn_close: 'बंद करें'
+      },
+      'bn': {
+        tagline: 'জিওটেকনিক্যাল যন্ত্রপাতি ও সরঞ্জাম জ্ঞান লোকেটর',
+        btn_phone_qr: 'QR',
+        btn_vault: 'ভল্ট',
+        btn_add_doc: 'ম্যানুয়াল / SOP যোগ করুন',
+        btn_export_backup: 'ব্যাকআপ',
+        btn_import_backup: 'পুনরুদ্ধার',
+        btn_reset_defaults: 'ডিফল্ট রিসেট',
+        btn_clear_all: 'সব মুছুন',
+        hero_title: 'Keller জিওটেকনিক্যাল এআই লোকেটর',
+        badge_field_ready: 'বিভাগ-ভিত্তিক এআই সারসংক্ষেপ',
+        hero_subtitle: 'Keller SOP, রক্ষণাবেক্ষণ, ট্রাবলশুটিং এবং LOTO তালিকা বিভাগ-ভিত্তিক বুলেট পয়েন্টে দেখুন।',
+        btn_summarize: 'সংক্ষেপ করুন ও খুঁজুন',
+        quick_searches: 'দ্রুত অনুসন্ধান:',
+        chip_m5_sop: 'M5 SOP ও ট্রাবলশুটিং',
+        chip_loto_inv: 'LOTO ইনভেন্টরি তালিকা',
+        chip_loto_audit: 'LOTO মাসিক অডিট',
+        chip_loto_flow: 'LOTO ফ্লোচার্ট',
+        chip_m5_maint: 'M5 দৈনিক রক্ষণাবেক্ষণ',
+        loading_title: 'রক্ষণাবেক্ষণ, ট্রাবলশুটিং ও নিরাপত্তা পয়েন্ট বের করা হচ্ছে...',
+        loading_subtitle: 'নথিগুলোকে সংক্ষিপ্ত বুলেট পয়েন্টে সাজানো হচ্ছে...',
+        badge_simple_steps: 'বিভাগ-ভিত্তিক সহজ ধাপসমূহ',
+        label_open_manual_jump: 'সম্পূর্ণ ম্যানুয়াল খুলুন বা পৃষ্ঠায় যান:',
+        label_select_section: 'নিচে ম্যানুয়াল নির্বাচন করুন',
+        reader_viewing: 'দেখা হচ্ছে',
+        reader_page: 'পৃষ্ঠা',
+        reader_of: 'এর',
+        btn_download_file: 'ডাউনলোড',
+        btn_prev: 'পূর্ববর্তী',
+        btn_next: 'পরবর্তী',
+        reader_index_title: 'নথি সূচিপত্র',
+        reader_brand: 'KELLER গ্রুপ ডকুমেন্ট রিডার',
+        reader_mode_label: 'পড়ার মোড:',
+        mode_concise: '✨ এআই বিভাগ-ভিত্তিক সারসংক্ষেপ',
+        mode_raw: '📄 মূল পৃষ্ঠা টেক্সট',
+        vault_modal_title: 'আপলোড করা Keller নথিসমূহ',
+        tab_upload_file: 'ফাইল আপলোড করুন (PDF, Word, Excel, ছবি)',
+        tab_paste_text: 'টেক্সট / SOP পেস্ট করুন',
+        dropzone_title: 'ফাইল নির্বাচন করতে এখানে ক্লিক করুন',
+        dropzone_subtitle: 'PDF, Word, Excel এবং ছবি সমর্থন করে',
+        survey_doc_title: 'নথির শিরোনাম',
+        survey_machine_model: 'মেশিন মডেল',
+        survey_content_label: 'বিষয়বস্তু',
+        btn_add_to_queue: 'সারিতে যোগ করুন',
+        upload_processing: 'নথি প্রসেস করা হচ্ছে...',
+        batch_queue_label: 'সারির অবস্থা:',
+        items_selected: 'টি প্রস্তুত',
+        btn_apply_all: 'সবার জন্য প্রয়োগ করুন',
+        btn_index_all: 'সব ইনডেক্স করুন',
+        delete_modal_title: 'নথি মুছে ফেলবেন?',
+        delete_modal_subtitle: 'এই কাজটি পুনরায় ফিরিয়ে আনা যাবে না।',
+        btn_cancel: 'বাতিল করুন',
+        btn_delete_permanently: 'স্থায়ীভাবে মুছুন',
+        settings_title: 'এআই ইঞ্জিন সেটিংস',
+        settings_provider_label: 'এআই প্রোভাইডার',
+        btn_save_settings: 'সেটিংস সংরক্ষণ করুন',
+        qr_title: 'মোবাইল স্ক্যান',
+        btn_done: 'সম্পন্ন',
+        btn_close: 'বন্ধ করুন'
+      },
+      'te': {
+        tagline: 'జియోటెక్నికల్ యంత్రాలు మరియు పరికరాల సమాచార నావిగేటర్',
+        btn_phone_qr: 'QR',
+        btn_vault: 'వాల్ట్',
+        btn_add_doc: 'మాన్యువల్ / SOP జోడించండి',
+        btn_export_backup: 'బ్యాకప్',
+        btn_import_backup: 'పునరుద్ధరించు',
+        btn_reset_defaults: 'డిఫాల్ట్ రీసెట్',
+        btn_clear_all: 'అన్నీ తొలగించు',
+        hero_title: 'Keller జియోటెక్నికల్ AI నావిగేటర్',
+        badge_field_ready: 'వర్గాల వారీగా AI సారాంశం',
+        hero_subtitle: 'Keller SOPలు, నిర్వహణ, ట్రబుల్షూటింగ్ మరియు LOTO జాబితాలను వర్గాల వారీగా బుల్లెట్ పాయింట్లలో చూడండి.',
+        btn_summarize: 'సారాంశం & శోధన',
+        quick_searches: 'త్వరిత శోధనలు:',
+        chip_m5_sop: 'M5 SOP & ట్రబుల్షూటింగ్',
+        chip_loto_inv: 'LOTO పరికరాల జాబితా',
+        chip_loto_audit: 'LOTO నెలవారీ ఆడిట్',
+        chip_loto_flow: 'LOTO ఫ్లోచార్ట్',
+        chip_m5_maint: 'M5 రోజువారీ నిర్వహణ',
+        loading_title: 'నిర్వహణ, ట్రబుల్షూటింగ్ మరియు రక్షణ అంశాలు సేకరించబడుతున్నాయి...',
+        loading_subtitle: 'పత్రాలను స్పష్టమైన బుల్లెట్ పాయింట్లుగా మారుస్తున్నాము...',
+        badge_simple_steps: 'వర్గాల వారీగా సులభమైన దశలు',
+        label_open_manual_jump: 'పూర్తి మాన్యువల్ తెరవండి లేదా పేజీకి వెళ్లండి:',
+        label_select_section: 'కింద మాన్యువల్ ఎంచుకోండి',
+        reader_viewing: 'వీక్షిస్తున్నారు',
+        reader_page: 'పేజీ',
+        reader_of: 'లో',
+        btn_download_file: 'డౌన్‌లోడ్',
+        btn_prev: 'మునుపటి',
+        btn_next: 'తరువాతి',
+        reader_index_title: 'పత్రం సూచిక',
+        reader_brand: 'KELLER గ్రూప్ డాక్యుమెంట్ రీడర్',
+        reader_mode_label: 'చదివే విధానం:',
+        mode_concise: '✨ AI వర్గాల వారీ సారాంశం',
+        mode_raw: '📄 అసలు పేజీ పాఠం',
+        vault_modal_title: 'అప్‌లోడ్ చేసిన Keller పత్రాలు',
+        tab_upload_file: 'ఫైళ్లను అప్‌లోడ్ చేయండి (PDF, Word, Excel, చిత్రాలు)',
+        tab_paste_text: 'పాఠం / SOP పేస్ట్ చేయండి',
+        dropzone_title: 'ఫైళ్లను ఎంచుకోవడానికి ఇక్కడ క్లిక్ చేయండి',
+        dropzone_subtitle: 'PDF, Word, Excel, మరియు చిత్రాలకు మద్దతు ఇస్తుంది',
+        survey_doc_title: 'పత్రం శీర్షిక',
+        survey_machine_model: 'యంత్రం మోడల్',
+        survey_content_label: 'వివరాలు',
+        btn_add_to_queue: 'వరుసలో జోడించండి',
+        upload_processing: 'పత్రం విశ్లేషించబడుతోంది...',
+        batch_queue_label: 'వరుస స్థితి:',
+        items_selected: 'సిద్ధంగా ఉన్నాయి',
+        btn_apply_all: 'అన్నింటికీ వర్తింపజేయి',
+        btn_index_all: 'అన్నింటినీ ఇండెక్స్ చేయి',
+        delete_modal_title: 'పత్రాన్ని తొలగించాలా?',
+        delete_modal_subtitle: 'ఈ చర్యను వెనక్కి తీసుకోలేరు.',
+        btn_cancel: 'రద్దు చేయి',
+        btn_delete_permanently: 'శాశ్వతంగా తొలగించు',
+        settings_title: 'AI ఇంజిన్ సెట్టింగ్‌లు',
+        settings_provider_label: 'AI ప్రొవైడర్',
+        btn_save_settings: 'సెట్టింగ్‌లు సేవ్ చేయి',
+        qr_title: 'మొబైల్ స్కాన్',
+        btn_done: 'పూర్తయింది',
+        btn_close: 'మూసివేయి'
+      },
+      'my': {
+        tagline: 'ဘူမိနည်းပညာဆိုင်ရာ စက်ယန္တရားနှင့် ပစ္စည်းကိရိယာ အချက်အလက် ရှာဖွေရေးစနစ်',
+        btn_phone_qr: 'QR',
+        btn_vault: 'စာကြည့်တိုက်',
+        btn_add_doc: 'လမ်းညွှန် / SOP ထည့်ရန်',
+        btn_export_backup: 'အရန်သိမ်းရန်',
+        btn_import_backup: 'ပြန်ယူရန်',
+        btn_reset_defaults: 'မူလအတိုင်းပြန်ထားရန်',
+        btn_clear_all: 'အားလုံးဖျက်ရန်',
+        hero_title: 'Keller ဘူမိနည်းပညာ AI ရှာဖွေရေး',
+        badge_field_ready: 'အမျိုးအစားခွဲ AI အကျဉ်းချုပ်',
+        hero_subtitle: 'Keller SOP များ၊ ပြုပြင်ထိန်းသိမ်းမှု၊ ချို့ယွင်းချက်ရှာဖွေခြင်းနှင့် LOTO စာရင်းများကို အမျိုးအစားအလိုက် အချက်အလက်တိုများဖြင့် ကြည့်ရှုပါ။',
+        btn_summarize: 'အကျဉ်းချုပ်၍ ရှာဖွေရန်',
+        quick_searches: 'အမြန်ရှာဖွေရန်:',
+        chip_m5_sop: 'M5 SOP နှင့် ချို့ယွင်းချက်ရှာဖွေခြင်း',
+        chip_loto_inv: 'LOTO ပစ္စည်းစာရင်း',
+        chip_loto_audit: 'LOTO လစဉ်စစ်ဆေးချက်',
+        chip_loto_flow: 'LOTO လုပ်ငန်းစဉ်ပြပုံ',
+        chip_m5_maint: 'M5 နေ့စဉ်ထိန်းသိမ်းမှု',
+        loading_title: 'ပြုပြင်ထိန်းသိမ်းမှု၊ ချို့ယွင်းချက်ရှာဖွေခြင်းနှင့် ဘေးကင်းရေးအချက်များကို ထုတ်ယူနေပါသည်...',
+        loading_subtitle: 'စာရွက်စာတမ်းရှည်များကို ရှင်းလင်းသော အချက်အလက်တိုများအဖြစ် စုစည်းနေပါသည်...',
+        badge_simple_steps: 'အမျိုးအစားအလိုက် ရိုးရှင်းသော လုပ်ငန်းခွင်အဆင့်များ',
+        label_open_manual_jump: 'လမ်းညွှန်စာအုပ်အပြည့်အစုံဖွင့်ရန် သို့မဟုတ် စာမျက်နှာသို့သွားရန်:',
+        label_select_section: 'အောက်ပါလမ်းညွှန်စာအုပ်ကို ရွေးချယ်ပါ',
+        reader_viewing: 'ကြည့်ရှုနေသည်',
+        reader_page: 'စာမျက်နှာ',
+        reader_of: '/',
+        btn_download_file: 'ဒေါင်းလုဒ်',
+        btn_prev: 'ရှေ့သို့',
+        btn_next: 'နောက်သို့',
+        reader_index_title: 'စာရွက်စာတမ်း မာတိကာ',
+        reader_brand: 'KELLER GROUP စာဖတ်စနစ်',
+        reader_mode_label: 'စာဖတ်သည့်ပုံစံ:',
+        mode_concise: '✨ AI အမျိုးအစားခွဲ အကျဉ်းချုပ်',
+        mode_raw: '📄 မူရင်းစာမျက်နှာ စာသားအပြည့်',
+        vault_modal_title: 'တင်ထားသော Keller စက်ယန္တရား စာကြည့်တိုက်',
+        tab_upload_file: 'ဖိုင်များတင်ရန် (PDF, Word, Excel, ပုံများ)',
+        tab_paste_text: 'စာသား / SOP ကူးထည့်ရန်',
+        dropzone_title: 'ဖိုင်များရွေးချယ်ရန် ဤနေရာကိုနှိပ်ပါ သို့မဟုတ် ဆွဲထည့်ပါ',
+        dropzone_subtitle: 'PDF (.pdf), Word (.docx), Excel (.xlsx), ပုံများ (.png, .jpg) နှင့် SOP များကို လက်ခံပါသည်',
+        survey_doc_title: 'စာရွက်စာတမ်း ခေါင်းစဉ်',
+        survey_machine_model: 'စက်ယန္တရား အမျိုးအစား',
+        survey_content_label: 'အကြောင်းအရာ / လမ်းညွှန်စာသား',
+        btn_add_to_queue: 'စာရင်းထဲသို့ ထည့်ရန်',
+        upload_processing: 'စာရွက်စာတမ်း စာမျက်နှာများကို ခွဲခြမ်းစိတ်ဖြာနေပါသည်...',
+        batch_queue_label: 'တန်းစီစာရင်း:',
+        items_selected: 'ခု အသင့်ဖြစ်ပါပြီ',
+        btn_apply_all: 'အားလုံးတွင် အသုံးပြုရန်',
+        btn_index_all: 'စာရွက်စာတမ်းအားလုံး သိမ်းဆည်းရန်',
+        delete_modal_title: 'စာရွက်စာတမ်း ဖျက်မလား?',
+        delete_modal_subtitle: 'ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။',
+        btn_cancel: 'မလုပ်တော့ပါ',
+        btn_delete_permanently: 'အပြီးတိုင် ဖျက်ရန်',
+        settings_title: 'AI အင်ဂျင် ဆက်တင်များ',
+        settings_provider_label: 'AI စနစ်ရွေးချယ်မှု',
+        btn_save_settings: 'ဆက်တင်များ သိမ်းဆည်းရန်',
+        qr_title: 'မိုဘိုင်းဖုန်းဖြင့် စကင်န်ဖတ်ရန်',
+        btn_done: 'ပြီးပါပြီ',
+        btn_close: 'ပိတ်ရန်'
+      }
+    };
+
+    const PHRASE_DICTIONARY = {
+      'zh-CN': {
+        'AI Executive Takeaway': 'AI 核心结论与行动要点',
+        'Categorized Summary': '分类摘要',
+        'Field AI Summary': '现场 AI 摘要',
+        'Safety & LOTO Mandates': '安全与 LOTO 强制规范',
+        'Maintenance & Inspection': '维护与日常检查',
+        'Troubleshooting & Fault Diagnosis': '故障排除与诊断',
+        'Operation & Startup / Shutdown SOP': '操作与启停标准流程 (SOP)',
+        'Parts, Inventory & Specifications': '备件、库存与技术规格',
+        'Page Main Points & Key Takeaways': '本页核心要点与分类总结',
+        'Visual Schematics & Figures': '视觉原理图与结构图',
+        'No content available on this page.': '本页无可用内容。',
+        'Always isolate main 400V AC breaker and apply Safety Padlocks, Lock Shackles, and Tagouts prior to opening cabinet doors.': '打开控制柜门前，必须切断主 400V AC 断路器并安装安全挂锁、锁扣和警告挂牌。',
+        'Verify hydraulic oil tank level is above 75%.': '检查并确认液压油箱油位高于 75%。',
+        'Confirm 24V DC panel board voltage is strictly within 23.8V - 24.5V DC.': '确认 24V DC 控制面板电压严格处于 23.8V - 24.5V DC 范围内。',
+        'Maximum Hydraulic Operating Pressure: 280 bar. Do NOT adjust relief valve PRV-1 above 280 bar.': '最大液压工作压力：280 bar。严禁调整溢流阀 PRV-1 超过 280 bar。'
+      },
+      'ta': {
+        'AI Executive Takeaway': 'AI முக்கிய முடிவு & செயல் வழிகாட்டி',
+        'Categorized Summary': 'வகைப்படுத்தப்பட்ட சுருக்கம்',
+        'Field AI Summary': 'தள AI சுருக்கம்',
+        'Safety & LOTO Mandates': 'பாதுகாப்பு & LOTO கட்டாய விதிகள்',
+        'Maintenance & Inspection': 'பராமரிப்பு & ஆய்வு',
+        'Troubleshooting & Fault Diagnosis': 'பழுது நீக்குதல் & கோளாறு கண்டறிதல்',
+        'Operation & Startup / Shutdown SOP': 'இயக்கம் & தொடக்க / நிறுத்த SOP',
+        'Parts, Inventory & Specifications': 'உதிரிபாகங்கள், இருப்பு & விவரக்குறிப்புகள்',
+        'Page Main Points & Key Takeaways': 'பக்கத்தின் முக்கிய குறிப்புகள்',
+        'Visual Schematics & Figures': 'வரைபடங்கள் மற்றும் விளக்கப்படங்கள்',
+        'No content available on this page.': 'இந்தப் பக்கத்தில் உள்ளடக்கம் இல்லை.'
+      },
+      'hi': {
+        'AI Executive Takeaway': 'AI मुख्य निष्कर्ष और कार्य निर्देश',
+        'Categorized Summary': 'श्रेणी-वार सारांश',
+        'Field AI Summary': 'फील्ड AI सारांश',
+        'Safety & LOTO Mandates': 'सुरक्षा और LOTO अनिवार्य नियम',
+        'Maintenance & Inspection': 'रखरखाव और निरीक्षण',
+        'Troubleshooting & Fault Diagnosis': 'समस्या निवारण और दोष निदान',
+        'Operation & Startup / Shutdown SOP': 'संचालन और स्टार्टअप / शटडाउन SOP',
+        'Parts, Inventory & Specifications': 'पुर्जे, इन्वेंट्री और विशिष्टताएं',
+        'Page Main Points & Key Takeaways': 'पेज के मुख्य बिंदु',
+        'Visual Schematics & Figures': 'विजुअल आरेख और चित्र',
+        'No content available on this page.': 'इस पेज पर कोई सामग्री उपलब्ध नहीं है।'
+      },
+      'bn': {
+        'AI Executive Takeaway': 'AI মূল সিদ্ধান্ত ও নির্দেশনা',
+        'Categorized Summary': 'বিভাগ-ভিত্তিক সারসংক্ষেপ',
+        'Field AI Summary': 'ফিল্ড এআই সারসংক্ষেপ',
+        'Safety & LOTO Mandates': 'সুরক্ষা ও LOTO বাধ্যতামূলক নিয়ম',
+        'Maintenance & Inspection': 'রক্ষণাবেক্ষণ ও পরিদর্শন',
+        'Troubleshooting & Fault Diagnosis': 'ট্রাবলশুটিং ও ত্রুটি নির্ণয়',
+        'Operation & Startup / Shutdown SOP': 'পরিচালনা ও স্টার্টআপ / শাটডাউন SOP',
+        'Parts, Inventory & Specifications': 'যন্ত্রাংশ, ইনভেন্টরি ও স্পেসিফিকেশন',
+        'Page Main Points & Key Takeaways': 'পৃষ্ঠার মূল সারসংক্ষেপ',
+        'Visual Schematics & Figures': 'চিত্র ও ডায়াগ্রাম',
+        'No content available on this page.': 'এই পৃষ্ঠায় কোনো বিষয়বস্তু নেই।'
+      },
+      'te': {
+        'AI Executive Takeaway': 'AI ప్రధాన నిర్ణయం & మార్గదర్శకాలు',
+        'Categorized Summary': 'వర్గాల వారీగా సారాంశం',
+        'Field AI Summary': 'ఫీల్డ్ AI సారాంశం',
+        'Safety & LOTO Mandates': 'రక్షణ & LOTO నిర్బంధ నియమాలు',
+        'Maintenance & Inspection': 'నిర్వహణ & తనిఖీ',
+        'Troubleshooting & Fault Diagnosis': 'ట్రబుల్షూటింగ్ & లోప నిర్ధారణ',
+        'Operation & Startup / Shutdown SOP': 'ఆపరేషన్ & స్టార్టప్ / షట్‌డౌన్ SOP',
+        'Parts, Inventory & Specifications': 'భాగాలు, ఇన్వెంటరీ & స్పెసిఫికేషన్లు',
+        'Page Main Points & Key Takeaways': 'పేజీ యొక్క ప్రధాన ముఖ్యాంశాలు',
+        'Visual Schematics & Figures': 'చిత్రాలు & రఖాచిత్రాలు',
+        'No content available on this page.': 'ఈ పేజీలో విషయం లభ్యం కాలేదు.'
+      },
+      'my': {
+        'AI Executive Takeaway': 'AI အဓိကအနှစ်ချုပ်နှင့် လုပ်ဆောင်ရန်အချက်များ',
+        'Categorized Summary': 'အမျိုးအစားခွဲ အကျဉ်းချုပ်',
+        'Field AI Summary': 'လုပ်ငန်းခွင် AI အကျဉ်းချုပ်',
+        'Safety & LOTO Mandates': 'ဘေးကင်းရေးနှင့် LOTO မဖြစ်မနေ လိုက်နာရန်အချက်များ',
+        'Maintenance & Inspection': 'ပြုပြင်ထိန်းသိမ်းမှုနှင့် စစ်ဆေးခြင်း',
+        'Troubleshooting & Fault Diagnosis': 'ချို့ယွင်းချက်ရှာဖွေခြင်းနှင့် အဖြေရှာခြင်း',
+        'Operation & Startup / Shutdown SOP': 'စက်မောင်းနှင်ခြင်းနှင့် စတင် / ရပ်တန့်ခြင်း SOP',
+        'Parts, Inventory & Specifications': 'အပိုပစ္စည်း၊ စာရင်းအင်းနှင့် နည်းပညာအချက်အလက်များ',
+        'Page Main Points & Key Takeaways': 'စာမျက်နှာ၏ အဓိကအချက်များနှင့် အမျိုးအစားခွဲ အကျဉ်းချုပ်',
+        'Visual Schematics & Figures': 'ပုံကြမ်းများနှင့် ဖွဲ့စည်းပုံများ',
+        'No content available on this page.': 'ဤစာမျက်နှာတွင် ဖတ်ရှုရန်အကြောင်းအရာ မရှိပါ။',
+        'Always isolate main 400V AC breaker and apply Safety Padlocks, Lock Shackles, and Tagouts prior to opening cabinet doors.': 'ထိန်းချုပ်ပုံးတံခါး မဖွင့်မီ ပင်မ 400V AC ဘရိတ်ကာကို ပိတ်ပြီး ဘေးကင်းရေးသော့ခလောက်၊ သော့ကွင်းနှင့် သတိပေးကတ်ပြားများ တပ်ဆင်ပါ။',
+        'Verify hydraulic oil tank level is above 75%.': 'ဟိုက်ဒရောလစ် ဆီတိုင်ကီ ပမာဏ 75% အထက် ရှိမရှိ စစ်ဆေးပါ။',
+        'Confirm 24V DC panel board voltage is strictly within 23.8V - 24.5V DC.': '24V DC ထိန်းချုပ်ဘုတ် ဗို့အားသည် 23.8V - 24.5V DC အတွင်း တိကျစွာ ရှိနေကြောင်း အတည်ပြုပါ။',
+        'Maximum Hydraulic Operating Pressure: 280 bar. Do NOT adjust relief valve PRV-1 above 280 bar.': 'အများဆုံး ဟိုက်ဒရောလစ် ဖိအား: 280 bar။ PRV-1 ဗားကို 280 bar ထက်ကျော်၍ မချိန်ညှိရ။'
+      }
+    };
+
+    function translateText(text, targetLang = selectedLanguage) {
+      if (!text || targetLang === 'en') return text;
+      const dict = PHRASE_DICTIONARY[targetLang];
+      if (!dict) return text;
+      const trimmed = text.trim();
+      if (dict[trimmed]) return dict[trimmed];
+
+      let out = text;
+      const keys = Object.keys(dict).sort((a, b) => b.length - a.length);
+      for (const k of keys) {
+        if (k.length > 3 && out.includes(k)) {
+          out = out.split(k).join(dict[k]);
+        }
+      }
+      return out;
+    }
+
+    function updateDOMStaticTranslations() {
+      const uiDict = UI_TRANSLATIONS[selectedLanguage] || {};
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (!el.dataset.origEn) el.dataset.origEn = el.textContent;
+        if (selectedLanguage === 'en') {
+          el.textContent = el.dataset.origEn;
+        } else if (uiDict[key]) {
+          el.textContent = uiDict[key];
+        }
+      });
+    }
+
+    function changeLanguage(langCode) {
+      selectedLanguage = langCode;
+      updateDOMStaticTranslations();
+      showToast('Language: ' + langCode.toUpperCase(), 'success');
+      if (activeReaderDoc) {
+        renderPageInReader(activeReaderDoc, activeReaderPageNum);
+      }
+      const q = document.getElementById('main-query-input')?.value.trim();
+      if (q && !document.getElementById('ai-answer-section').classList.contains('hidden')) {
+        executeSearch(q);
+      }
+    }
+
+    // =========================================================================
+    // 4. PRELOADED DEFAULT KELLER MANUALS & SOPs
+    // =========================================================================
+    const DEFAULT_DOCUMENTS = [
+      {
+        id: 'default_m5_sop',
+        title: 'M5 Control Cabinet SOP & Operating Manual',
+        fileName: 'M5_SOP.docx',
+        machine: 'M5 Machine Unit',
+        category: 'SOP/Manual',
+        pages: {
+          1: {
+            section: 'OPERATION, SAFETY & PRE-START SOP',
+            content: `STANDARD OPERATING PROCEDURE (SOP): KELLER M5 CONTROL CABINET
+Safety & LOTO Mandate: Always isolate main 400V AC breaker and apply Safety Padlocks, Lock Shackles, and Tagouts prior to opening cabinet doors.
+Pre-Start Maintenance & Inspection:
+- Verify hydraulic oil tank level is above 75%.
+- Inspect main battery isolator switch and ensure ground stabilization legs are locked.
+- Confirm 24V DC panel board voltage is strictly within 23.8V - 24.5V DC.
+- Clean dust filters and inspect cable glands for moisture ingress.
+Daily Operating Sequence:
+- Turn main switch to ON position and check green power indicator LED.
+- Verify Fuse F2 (10A control logic) and Relay R4 continuity prior to starting main hydraulic pump.`,
+            images: []
+          },
+          2: {
+            section: 'TROUBLESHOOTING & TECHNICAL SPECIFICATIONS',
+            content: `M5 TROUBLESHOOTING & FAULT DIAGNOSIS:
+- Fault E01 (No 24V DC Control Power): Test Fuse F2 (10A) continuity; if blown, check solenoid coil S1 for short-to-ground before replacing fuse.
+- Fault E04 (Hydraulic Pump Fails to Start): Measure coil voltage across Relay R4 (must read 24V DC) and verify E-Stop loop is closed.
+- High Hydraulic Temperature Alarm: Inspect oil cooler fan breaker Q3 and verify tank oil level > 75%.
+TECHNICAL SPECIFICATIONS & LIMITS:
+- Maximum Hydraulic Operating Pressure: 280 bar. Do NOT adjust relief valve PRV-1 above 280 bar.
+- Bolt Torque Settings: Hydraulic line flange bolts must be torqued to 120 Nm.
+- Power Supply: 400V AC 3-phase input line to main distribution breaker.`,
+            images: []
+          }
+        }
+      },
+      {
+        id: 'default_m5_daily_checklist',
+        title: 'M5 Daily Maintenance & Inspection Checklist',
+        fileName: 'M5_Daily_Checklist.docx',
+        machine: 'M5 Machine Unit',
+        category: 'Checklist/Maintenance',
+        pages: {
+          1: {
+            section: 'M5 DAILY SHIFT MAINTENANCE & INSPECTION',
+            content: `M5 DAILY MAINTENANCE & INSPECTION CHECKLIST
+Safety Mandate: Engage E-Stop and apply LOTO padlock before greasing or inspecting hydraulic hoses.
+Daily Mechanic & Electrician Checks:
+- Check 1: Hydraulic oil level sight glass between 75% and 90% full.
+- Check 2: Inspect high-pressure hoses and PRV-1 manifold for oil leaks or weeping fittings.
+- Check 3: Verify 24V DC control panel battery voltage (23.8V - 24.5V DC) and clean panel air filter.
+- Check 4: Test E-Stop pushbuttons and acoustic warning horn before rig movement.
+- Check 5: Torque check mast guide bolts and lubricate rotary head grease points.`,
+            images: []
+          }
+        }
+      },
+      {
+        id: 'default_loto_inventory',
+        title: 'LOTO Station Equipment Inventory List',
+        fileName: 'LOTO_inventory_list.docx',
+        machine: 'LOTO Station / Electrical & Mechanical',
+        category: 'Inventory/Safety',
+        pages: {
+          1: {
+            section: 'LOTO STATION – EQUIPMENT INVENTORY LIST',
+            content: `LOTO STATION – EQUIPMENT INVENTORY LIST
+Safety Mandate: Safety Padlocks, Lock Shackles, and Tagouts mandatory prior to electrical/hydraulic work.
+1. Industrial Waterproof Plug Lockout (16A) - Qty: 5 (Electrician)
+2. Industrial Waterproof Plug Lockout (32A) - Qty: 5 (Electrician)
+3. Industrial Waterproof Plug Lockout (63A) - Qty: 3 (Electrician)
+4. Safety Padlock - Qty: 10 (Electrician / Mechanic)
+5. Lock Shackle (25 mm) - Qty: 10 (Electrician / Mechanic)
+6. Tagout Warning Labels - Qty: 10 (Electrician / Mechanic)
+7. Clamp-On Breaker Lockout - Qty: 2 (Electrician)
+8. Bidirectional Circuit Breaker Lockout - Qty: 3 (Electrician)
+9. Industrial Waterproof Socket Lockout (16A) - Qty: 2 (Electrician)
+10. Industrial Waterproof Socket Lockout (32A) - Qty: 2 (Electrician)
+11. Industrial Waterproof Socket Lockout (63A) - Qty: 2 (Electrician)`,
+            images: []
+          }
+        }
+      },
+      {
+        id: 'default_loto_checklist',
+        title: 'LOTO Station Monthly Equipment Checklist',
+        fileName: 'LOTO_Station_monthly_checklist.docx',
+        machine: 'LOTO Station Audit',
+        category: 'Checklist/Safety',
+        pages: {
+          1: {
+            section: 'LOTO STATION – MONTHLY EQUIPMENT CHECKLIST',
+            content: `LOTO STATION – MONTHLY EQUIPMENT CHECKLIST
+Location: Site Main Workshop / Panel Area | Inspection: Monthly Audit
+Mandatory Maintenance & Inspection Checks:
+- Check 1: All listed LOTO equipment is present (10 Padlocks, 10 Shackles, 10 Tagouts, 16A/32A/63A Plug & Socket Lockouts).
+- Check 2: Locks, shackles and tags are clean and usable.
+- Check 3: Plug and socket lockouts are free from physical damage.
+- Check 4: No missing or damaged equipment requiring urgent replacement.
+- Check 5: LOTO station is clean, organized and clearly labeled.
+Troubleshooting Missing Stock: Immediately tag station as incomplete and notify Electrical Supervisor for replacement hardware.`,
+            images: []
+          }
+        }
+      },
+      {
+        id: 'default_loto_flowchart',
+        title: 'LOTO Flowchart & Energy Isolation Standard',
+        fileName: 'LOTO_Flowchart_SOP.docx',
+        machine: 'All Keller Site Machinery & Panels',
+        category: 'SOP/Safety',
+        pages: {
+          1: {
+            section: '6-STEP ENERGY ISOLATION & LOTO FLOWCHART',
+            content: `KELLER ENERGY ISOLATION & LOTO FLOWCHART STANDARD
+Step 1 (Preparation): Notify affected operators and identify all 400V AC electrical and 280 bar hydraulic energy sources.
+Step 2 (Shutdown): Turn off machine using normal stop controls at operator panel.
+Step 3 (Isolation): Switch main isolator breaker to OFF and bleed residual hydraulic accumulator pressure to 0 bar.
+Step 4 (Lockout/Tagout): Each mechanic and electrician applies their personal Safety Padlock, 25mm Lock Shackle, and signed Tagout label.
+Step 5 (Verification): Test start button and verify 0V AC/DC with a calibrated multimeter before starting work.
+Step 6 (Release): Clear all tools, reinstall guards, remove personal locks, and restore power.`,
+            images: []
+          }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 5. SYNCHRONOUS-FIRST STORAGE ENGINE (LOCALSTORAGE + BACKGROUND IDB)
+    // =========================================================================
+    function mirrorBlobToIndexedDB(docId, file) {
+      if (!window.indexedDB || !file) return;
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => {
+          try {
+            const db = e.target.result;
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(file, String(docId));
+          } catch (err) {}
+        };
+      } catch (e) {}
+    }
+
+    function removeBlobFromIndexedDB(docId) {
+      if (!window.indexedDB || !docId) return;
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onsuccess = (e) => {
+          try {
+            const db = e.target.result;
+            if (db.objectStoreNames.contains(IDB_STORE)) {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).delete(String(docId));
+            }
+          } catch (err) {}
+        };
+      } catch (e) {}
+    }
+
+    function clearAllIndexedDBBlobs() {
+      if (!window.indexedDB) return;
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onsuccess = (e) => {
+          try {
+            const db = e.target.result;
+            if (db.objectStoreNames.contains(IDB_STORE)) {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).clear();
+            }
+          } catch (err) {}
+        };
+      } catch (e) {}
+    }
+
+    function getBlobFromIndexedDB(docId) {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const timer = setTimeout(() => resolve(null), 1000);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onsuccess = (e) => {
+            try {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                clearTimeout(timer);
+                resolve(null);
+                return;
+              }
+              const tx = db.transaction(IDB_STORE, 'readonly');
+              const getReq = tx.objectStore(IDB_STORE).get(String(docId));
+              getReq.onsuccess = (ev) => { clearTimeout(timer); resolve(ev.target.result || null); };
+              getReq.onerror = () => { clearTimeout(timer); resolve(null); };
+            } catch (err) { clearTimeout(timer); resolve(null); }
+          };
+          req.onerror = () => { clearTimeout(timer); resolve(null); };
+        } catch (e) { clearTimeout(timer); resolve(null); }
+      });
+    }
+
+    function saveAppDocsSync() {
+      // Strip oversized base64 strings (> 200KB) from localStorage copy so QuotaExceededError NEVER occurs
+      const storageCopy = appDocs.map(doc => {
+        const pagesCopy = {};
+        Object.keys(doc.pages || {}).forEach(pKey => {
+          const p = doc.pages[pKey] || {};
+          pagesCopy[pKey] = {
+            section: p.section || `Page ${pKey}`,
+            content: (p.content || '').substring(0, 60000),
+            images: (p.images || []).filter(img => typeof img === 'string' && img.length < 200000)
+          };
+        });
+        return {
+          id: String(doc.id),
+          title: doc.title,
+          fileName: doc.fileName,
+          machine: doc.machine,
+          category: doc.category,
+          pages: pagesCopy
+        };
+      });
+
+      try {
+        if (appDocs.length === 0) {
+          localStorage.setItem(EMPTY_VAULT_FLAG_KEY, 'true');
+        } else {
+          localStorage.removeItem(EMPTY_VAULT_FLAG_KEY);
+        }
+        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(storageCopy));
+      } catch (e) {
+        console.warn('localStorage save warning (retaining in memory):', e);
+      }
+
+      updateVaultBadge();
+      populateHeaderQuickSelect();
+    }
+
+    function loadAppDocsSync() {
+      let deletedDefaults = [];
+      try {
+        deletedDefaults = JSON.parse(localStorage.getItem(DELETED_DEFAULTS_KEY) || '[]');
+      } catch (e) { deletedDefaults = []; }
+      const deletedSet = new Set(deletedDefaults);
+
+      let explicitlyEmpty = false;
+      try {
+        explicitlyEmpty = localStorage.getItem(EMPTY_VAULT_FLAG_KEY) === 'true';
+      } catch (e) {}
+
+      if (explicitlyEmpty) {
+        appDocs = [];
+      } else {
+        try {
+          const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              appDocs = parsed.filter(d => d && !deletedSet.has(String(d.id)));
+            } else {
+              appDocs = DEFAULT_DOCUMENTS.filter(d => !deletedSet.has(d.id)).map(d => JSON.parse(JSON.stringify(d)));
+            }
+          } else {
+            appDocs = DEFAULT_DOCUMENTS.filter(d => !deletedSet.has(d.id)).map(d => JSON.parse(JSON.stringify(d)));
+            saveAppDocsSync();
+          }
+        } catch (e) {
+          appDocs = DEFAULT_DOCUMENTS.filter(d => !deletedSet.has(d.id)).map(d => JSON.parse(JSON.stringify(d)));
+        }
+      }
+
+      updateVaultBadge();
+      populateHeaderQuickSelect();
+    }
+
+    // =========================================================================
+    // 6. VAULT MANAGEMENT, DELETE, RESET, BACKUP & RESTORE (100% SYNCHRONOUS)
+    // =========================================================================
+    function updateVaultBadge() {
+      const badge = document.getElementById('vault-count-badge');
+      if (badge) badge.textContent = String(appDocs.length);
+    }
+
+    function populateHeaderQuickSelect() {
+      const select = document.getElementById('header-quick-doc-select');
+      if (!select) return;
+      select.innerHTML = '<option value="" class="bg-[#001224]">📖 Open Manual...</option>';
+      appDocs.forEach((doc, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.className = 'bg-[#001224]';
+        opt.textContent = doc.title;
+        select.appendChild(opt);
+      });
+    }
+
+    function handleHeaderQuickOpen(val) {
+      if (val !== '') {
+        openFullManualByIndex(parseInt(val, 10));
+        document.getElementById('header-quick-doc-select').value = '';
+      }
+    }
+
+    function openDocVaultModal() {
+      renderVaultList();
+      document.getElementById('vault-modal').classList.remove('hidden');
+    }
+
+    function closeDocVaultModal() {
+      document.getElementById('vault-modal').classList.add('hidden');
+    }
+
+    function renderVaultList() {
+      const container = document.getElementById('vault-list-container');
+      if (!container) return;
+
+      if (appDocs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400 text-xs font-mono space-y-3">
+            <i class="fa-solid fa-folder-open text-3xl text-slate-500"></i>
+            <p>Your library vault is empty.</p>
+            <div class="flex items-center justify-center gap-3 pt-1">
+              <button type="button" onclick="closeDocVaultModal(); openUploadModal();" class="bg-keller-yellow text-keller-dark px-3.5 py-1.5 rounded-xl font-black text-xs cursor-pointer">Add New Documents</button>
+              <button type="button" onclick="openLibraryResetModal('reset')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-1.5 rounded-xl font-bold text-xs cursor-pointer">Restore Default Manuals</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      appDocs.forEach((doc, idx) => {
+        const pageCount = Object.keys(doc.pages || {}).length;
+        const card = document.createElement('div');
+        card.className = 'bg-[#001224] border border-keller-border rounded-xl p-4 flex items-center justify-between gap-3 hover:border-slate-600 transition';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-3 min-w-0 cursor-pointer flex-1';
+        left.onclick = function() {
+          closeDocVaultModal();
+          openFullManualByIndex(idx);
+        };
+        left.innerHTML = `
+          <div class="p-3 bg-keller-yellow/10 border border-keller-yellow/30 text-keller-yellow rounded-xl shrink-0">
+            <i class="fa-solid fa-file-contract text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="font-bold text-sm text-white hover:text-keller-yellow transition truncate"></h4>
+            <div class="flex items-center gap-2 text-xs text-slate-300 mt-1 font-mono">
+              <span class="text-keller-yellow font-semibold truncate max-w-[200px]"></span>
+              <span>•</span>
+              <span>${pageCount} Page(s)</span>
+            </div>
+          </div>
+        `;
+        left.querySelector('h4').textContent = doc.title;
+        left.querySelector('span.text-keller-yellow').textContent = doc.machine || 'Machinery';
+
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-2 shrink-0';
+
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'bg-keller-card hover:bg-slate-800 text-keller-yellow border border-keller-border text-xs p-2 rounded-lg transition cursor-pointer';
+        dlBtn.title = 'Download File';
+        dlBtn.innerHTML = '<i class="fa-solid fa-file-arrow-down"></i>';
+        dlBtn.onclick = function(e) {
+          e.stopPropagation();
+          downloadDocumentByIndex(idx);
+        };
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500/40 text-xs px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer';
+        openBtn.innerHTML = '<i class="fa-solid fa-book-open"></i> Open';
+        openBtn.onclick = function(e) {
+          e.stopPropagation();
+          closeDocVaultModal();
+          openFullManualByIndex(idx);
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'bg-red-500/10 hover:bg-red-600 hover:text-white text-red-400 border border-red-500/30 text-xs px-2.5 py-2 rounded-lg transition cursor-pointer flex items-center gap-1 font-bold';
+        delBtn.title = 'Delete Document';
+        delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i><span class="hidden sm:inline">Delete</span>';
+        delBtn.onclick = function(e) {
+          e.stopPropagation();
+          promptDeleteDocumentByIndex(idx);
+        };
+
+        right.appendChild(dlBtn);
+        right.appendChild(openBtn);
+        right.appendChild(delBtn);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        container.appendChild(card);
+      });
+    }
+
+    function promptDeleteDocumentByIndex(idx) {
+      const doc = appDocs[idx];
+      if (!doc) return;
+      deleteModalMode = 'single';
+      deleteTargetIndex = idx;
+
+      document.getElementById('delete-modal-heading').textContent = 'Delete Document?';
+      const bodyEl = document.getElementById('delete-modal-body');
+      bodyEl.innerHTML = 'Are you sure you want to remove <strong id="delete-doc-title" class="text-white"></strong> from your library vault?';
+      document.getElementById('delete-doc-title').textContent = doc.title;
+      document.getElementById('confirm-delete-btn-label').textContent = 'Delete Permanently';
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+
+    function openLibraryResetModal(mode) {
+      deleteModalMode = mode; // 'clear' or 'reset'
+      deleteTargetIndex = -1;
+
+      if (mode === 'clear') {
+        document.getElementById('delete-modal-heading').textContent = 'Clear Entire Library Vault?';
+        document.getElementById('delete-modal-body').innerHTML = 'Are you sure you want to permanently remove <strong class="text-white">ALL documents</strong> from your library vault?';
+        document.getElementById('confirm-delete-btn-label').textContent = 'Clear All Documents';
+      } else {
+        document.getElementById('delete-modal-heading').textContent = 'Reset to Default Manuals?';
+        document.getElementById('delete-modal-body').innerHTML = 'This will restore all built-in <strong class="text-white">Keller SOP & LOTO default manuals</strong> into your vault.';
+        document.getElementById('confirm-delete-btn-label').textContent = 'Restore Defaults';
+      }
+
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteConfirmModal() {
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+      deleteTargetIndex = -1;
+      deleteModalMode = 'single';
+    }
+
+    function confirmDeleteDocument() {
+      if (deleteModalMode === 'clear') {
+        try {
+          const allDefaultIds = DEFAULT_DOCUMENTS.map(d => d.id);
+          localStorage.setItem(DELETED_DEFAULTS_KEY, JSON.stringify(allDefaultIds));
+        } catch (e) {}
+        rawFileBlobs = {};
+        appDocs = [];
+        saveAppDocsSync();
+        clearAllIndexedDBBlobs();
+        renderVaultList();
+        resetSearchHome();
+        closeDeleteConfirmModal();
+        showToast('All documents cleared from Vault', 'success');
+        return;
+      }
+
+      if (deleteModalMode === 'reset') {
+        try {
+          localStorage.removeItem(DELETED_DEFAULTS_KEY);
+          localStorage.removeItem(EMPTY_VAULT_FLAG_KEY);
+        } catch (e) {}
+        const existingIds = new Set(appDocs.map(d => String(d.id)));
+        DEFAULT_DOCUMENTS.forEach(defDoc => {
+          if (!existingIds.has(String(defDoc.id))) {
+            appDocs.push(JSON.parse(JSON.stringify(defDoc)));
+          }
+        });
+        saveAppDocsSync();
+        renderVaultList();
+        closeDeleteConfirmModal();
+        showToast('Default Keller manuals restored!', 'success');
+        return;
+      }
+
+      // Single item deletion
+      if (deleteTargetIndex >= 0 && deleteTargetIndex < appDocs.length) {
+        const removed = appDocs[deleteTargetIndex];
+        const removedId = String(removed.id);
+
+        // Remember if user explicitly deleted a built-in default document
+        if (DEFAULT_DOCUMENTS.some(d => d.id === removedId)) {
+          try {
+            const prev = JSON.parse(localStorage.getItem(DELETED_DEFAULTS_KEY) || '[]');
+            const set = new Set(prev);
+            set.add(removedId);
+            localStorage.setItem(DELETED_DEFAULTS_KEY, JSON.stringify(Array.from(set)));
+          } catch (e) {}
+        }
+
+        delete rawFileBlobs[removedId];
+        removeBlobFromIndexedDB(removedId);
+
+        if (activeReaderDoc && String(activeReaderDoc.id) === removedId) {
+          closeDocumentReader();
+        }
+
+        appDocs.splice(deleteTargetIndex, 1);
+        saveAppDocsSync();
+        renderVaultList();
+        closeDeleteConfirmModal();
+        showToast(`Deleted "${removed.title}"`, 'success');
+
+        const q = document.getElementById('main-query-input')?.value.trim();
+        if (q) {
+          if (appDocs.length > 0) executeSearch(q);
+          else document.getElementById('ai-answer-section').classList.add('hidden');
+        }
+      } else {
+        closeDeleteConfirmModal();
+      }
+    }
+
+    function exportVaultBackup() {
+      try {
+        const jsonStr = JSON.stringify(appDocs, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        triggerDirectDownload(url, `keller_vault_backup_${new Date().toISOString().slice(0, 10)}.json`);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast('Vault JSON backup exported!', 'success');
+      } catch (err) {
+        showToast('Backup export failed', 'error');
+      }
+    }
+
+    function importVaultBackup(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) {
+            showToast('Invalid JSON backup format', 'error');
+            return;
+          }
+          let added = 0;
+          imported.forEach(item => {
+            if (item && item.title && item.pages) {
+              appDocs.push({
+                id: 'doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                title: item.title,
+                fileName: item.fileName || (item.title + '.docx'),
+                machine: item.machine || 'Machinery Unit',
+                category: item.category || 'Manual',
+                pages: item.pages
+              });
+              added++;
+            }
+          });
+          saveAppDocsSync();
+          renderVaultList();
+          showToast(`Restored ${added} document(s) into Vault!`, 'success');
+        } catch (err) {
+          showToast('Could not parse backup file', 'error');
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 7. BULLETPROOF FILE UPLOAD, QUEUEING & PARSING (NEVER HANGS)
+    // =========================================================================
+    function openUploadModal() {
+      pendingBatchQueue = [];
+      renderBatchQueue();
+      document.getElementById('upload-modal').classList.remove('hidden');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('upload-modal').classList.add('hidden');
+      pendingBatchQueue = [];
+      renderBatchQueue();
+    }
+
+    function switchUploadTab(tab) {
+      const fileBtn = document.getElementById('upload-tab-file-btn');
+      const surveyBtn = document.getElementById('upload-tab-survey-btn');
+      const fileBody = document.getElementById('upload-tab-file-body');
+      const surveyBody = document.getElementById('upload-tab-survey-body');
+
+      if (tab === 'file') {
+        fileBtn.className = 'text-xs font-extrabold px-3 py-1.5 rounded-lg border border-keller-yellow/50 bg-keller-yellow/10 text-keller-yellow flex items-center gap-1.5 cursor-pointer';
+        surveyBtn.className = 'text-xs font-extrabold px-3 py-1.5 rounded-lg border border-keller-border bg-[#001224] text-slate-300 flex items-center gap-1.5 hover:text-white cursor-pointer';
+        fileBody.classList.remove('hidden');
+        surveyBody.classList.add('hidden');
+      } else {
+        surveyBtn.className = 'text-xs font-extrabold px-3 py-1.5 rounded-lg border border-indigo-500/50 bg-indigo-500/10 text-indigo-400 flex items-center gap-1.5 cursor-pointer';
+        fileBtn.className = 'text-xs font-extrabold px-3 py-1.5 rounded-lg border border-keller-border bg-[#001224] text-slate-300 flex items-center gap-1.5 hover:text-white cursor-pointer';
+        surveyBody.classList.remove('hidden');
+        fileBody.classList.add('hidden');
+      }
+    }
+
+    function triggerFilePicker() {
+      const input = document.getElementById('file-input');
+      if (input) {
+        input.value = ''; // Reset so re-selecting same file triggers onchange
+        input.click();
+      }
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('upload-dropzone')?.classList.add('border-keller-yellow');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('upload-dropzone')?.classList.remove('border-keller-yellow');
+    }
+
+    function handleFileDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('upload-dropzone')?.classList.remove('border-keller-yellow');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        processMultipleFiles(e.dataTransfer.files);
+      }
+    }
+
+    function handleFileSelect(input) {
+      if (input.files && input.files.length > 0) {
+        const filesCopy = Array.from(input.files);
+        input.value = '';
+        processMultipleFiles(filesCopy);
+      }
+    }
+
+    function withTimeout(promise, ms, fallbackVal) {
+      return Promise.race([
+        promise,
+        new Promise(resolve => setTimeout(() => resolve(fallbackVal), ms))
+      ]);
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result || '');
+        reader.onerror = () => resolve('');
+        reader.readAsText(file);
+      });
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result || '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processMultipleFiles(files) {
+      const fileList = Array.from(files);
+      if (fileList.length === 0) return;
+
+      const loader = document.getElementById('upload-processing-indicator');
+      const loaderText = document.getElementById('upload-processing-text');
+      if (loader) loader.classList.remove('hidden');
+
+      try {
+        for (let i = 0; i < fileList.length; i++) {
+          const file = fileList[i];
+          if (loaderText) loaderText.textContent = `Parsing (${i + 1}/${fileList.length}): "${file.name}"...`;
+
+          const docId = 'doc_' + Date.now() + '_' + i + '_' + Math.random().toString(36).substring(2, 6);
+          const cleanTitle = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || file.name;
+          rawFileBlobs[docId] = file;
+
+          let inferredMachine = 'Keller Site Machinery';
+          const lower = file.name.toLowerCase();
+          if (lower.includes('m5')) inferredMachine = 'M5 Machine Unit';
+          else if (lower.includes('loto')) inferredMachine = 'LOTO Station / Electrical & Mechanical';
+          else if (lower.includes('panel')) inferredMachine = 'Electrical Distribution Panel';
+
+          let pagesObj = null;
+          let category = 'Manual';
+
+          try {
+            if (file.type.startsWith('image/')) {
+              category = 'Diagram/Photo';
+              const dataUrl = await withTimeout(readFileAsDataURL(file), 3000, '');
+              pagesObj = {
+                1: {
+                  section: `Diagram: ${cleanTitle}`,
+                  content: `Machinery visual diagram and technical reference: ${file.name}`,
+                  images: dataUrl ? [dataUrl] : []
+                }
+              };
+            } else if (lower.endsWith('.pdf')) {
+              category = 'PDF Manual';
+              pagesObj = await withTimeout(parsePdfSafe(file), 4000, null);
+            } else if (lower.endsWith('.docx') || lower.endsWith('.doc')) {
+              category = 'Word Doc';
+              pagesObj = await withTimeout(parseDocxSafe(file), 4000, null);
+            } else if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) {
+              category = 'Excel Sheet';
+              pagesObj = await withTimeout(parseXlsxSafe(file), 4000, null);
+            } else {
+              category = 'SOP/Text';
+              const txt = await withTimeout(readFileAsText(file), 3000, '');
+              pagesObj = splitTextIntoPages(txt, file.name);
+            }
+          } catch (parseErr) {
+            console.warn('File parse fallback triggered for:', file.name, parseErr);
+          }
+
+          // Guaranteed fallback if external parser library wasn't loaded or timed out
+          if (!pagesObj || Object.keys(pagesObj).length === 0) {
+            pagesObj = {
+              1: {
+                section: cleanTitle,
+                content: `Uploaded document "${file.name}" (${Math.max(1, Math.round(file.size / 1024))} KB). Click Download to view original binary file.`,
+                images: []
+              }
+            };
+          }
+
+          pendingBatchQueue.push({
+            id: docId,
+            fileName: file.name,
+            title: cleanTitle,
+            machine: inferredMachine,
+            category: category,
+            pageCount: Object.keys(pagesObj).length,
+            pages: pagesObj,
+            rawFile: file
+          });
+        }
+      } finally {
+        if (loader) loader.classList.add('hidden');
+        renderBatchQueue();
+      }
+    }
+
+    async function parsePdfSafe(file) {
+      if (!window.pdfjsLib) return null;
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      const pages = {};
+      const maxPages = Math.min(pdf.numPages, 30);
+      for (let p = 1; p <= maxPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        const text = tc.items.map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
+        pages[p] = {
+          section: text.split(/[.!?]/)[0]?.substring(0, 60) || `Page ${p}`,
+          content: text || `[Page ${p}]`,
+          images: []
+        };
+      }
+      return pages;
+    }
+
+    async function parseDocxSafe(file) {
+      if (!window.mammoth) return null;
+      const buf = await file.arrayBuffer();
+      const res = await mammoth.extractRawText({ arrayBuffer: buf });
+      return splitTextIntoPages(res.value || '', file.name);
+    }
+
+    async function parseXlsxSafe(file) {
+      if (!window.XLSX) return null;
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const pages = {};
+      wb.SheetNames.forEach((name, idx) => {
+        const csv = XLSX.utils.sheet_to_csv(wb.Sheets[name]);
+        pages[idx + 1] = {
+          section: `Sheet: ${name}`,
+          content: csv.trim() || `[Empty Sheet: ${name}]`,
+          images: []
+        };
+      });
+      return pages;
+    }
+
+    function splitTextIntoPages(rawText, fileName) {
+      const cleaned = (rawText || '').trim();
+      if (!cleaned) {
+        return { 1: { section: fileName, content: `Document: ${fileName}`, images: [] } };
+      }
+      const chunks = cleaned.split(/\n\s*\n\s*\n|\f/).map(s => s.trim()).filter(Boolean);
+      const pages = {};
+      (chunks.length ? chunks : [cleaned]).forEach((chunk, i) => {
+        const firstLine = chunk.split('\n')[0].replace(/^[#*-\s]+/, '').substring(0, 55).trim();
+        pages[i + 1] = {
+          section: firstLine || `Section ${i + 1}`,
+          content: chunk,
+          images: []
+        };
+      });
+      return pages;
+    }
+
+    function addSurveyToQueue() {
+      const titleInput = document.getElementById('survey-title-input');
+      const machineInput = document.getElementById('survey-machine-input');
+      const contentInput = document.getElementById('survey-content-input');
+
+      const title = titleInput.value.trim();
+      const machine = machineInput.value.trim() || 'Keller Site Machinery';
+      const content = contentInput.value.trim();
+
+      if (!title || !content) {
+        showToast('Please enter both a Document Title and Content', 'warning');
+        return;
+      }
+
+      const docId = 'sop_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+      pendingBatchQueue.push({
+        id: docId,
+        fileName: title.replace(/[^a-z0-9_-]/gi, '_') + '.txt',
+        title: title,
+        machine: machine,
+        category: 'SOP/Manual',
+        pageCount: 1,
+        pages: splitTextIntoPages(content, title),
+        rawFile: null
+      });
+
+      titleInput.value = '';
+      contentInput.value = '';
+      renderBatchQueue();
+      showToast(`Added "${title}" to queue!`, 'success');
+    }
+
+    function removeQueueItem(index) {
+      pendingBatchQueue.splice(index, 1);
+      renderBatchQueue();
+    }
+
+    function updateQueueItem(index, field, val) {
+      if (pendingBatchQueue[index]) {
+        pendingBatchQueue[index][field] = val;
+      }
+    }
+
+    function applyBatchMachineToAll() {
+      const val = document.getElementById('batch-default-machine').value.trim();
+      if (!val) return;
+      pendingBatchQueue.forEach(item => { item.machine = val; });
+      renderBatchQueue();
+      showToast(`Applied "${val}" to all queued items`, 'info');
+    }
+
+    function renderBatchQueue() {
+      const container = document.getElementById('upload-queue-container');
+      const bar = document.getElementById('batch-controls-bar');
+      const submitBtn = document.getElementById('submit-batch-btn');
+      const countEl = document.getElementById('batch-queue-count');
+
+      if (!container) return;
+
+      if (pendingBatchQueue.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 text-slate-400 text-xs font-mono">
+            <p>No files in queue yet. Select files above or paste SOP text.</p>
+          </div>
+        `;
+        bar.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.className = 'px-5 py-2 bg-slate-800 text-slate-500 font-bold rounded-xl text-xs cursor-not-allowed transition flex items-center gap-2';
+        document.getElementById('submit-batch-text').textContent = 'Index All Documents';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      countEl.textContent = String(pendingBatchQueue.length);
+      submitBtn.disabled = false;
+      submitBtn.className = 'px-5 py-2 bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black rounded-xl text-xs transition shadow-lg flex items-center gap-2 cursor-pointer active:scale-95';
+      document.getElementById('submit-batch-text').textContent = `Index All ${pendingBatchQueue.length} Document(s)`;
+
+      container.innerHTML = '';
+      pendingBatchQueue.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#001224] border border-keller-border rounded-xl p-3 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 border-b border-keller-border pb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-file-lines text-keller-yellow text-xs"></i>
+              <span class="text-xs font-bold text-white truncate max-w-xs"></span>
+              <span class="bg-keller-yellow/10 text-keller-yellow border border-keller-yellow/30 text-[10px] font-mono px-2 py-0.5 rounded font-bold">${item.pageCount} Page(s)</span>
+            </div>
+            <button type="button" onclick="removeQueueItem(${idx})" class="text-slate-400 hover:text-red-400 text-xs p-1 cursor-pointer">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="block text-[10px] font-mono text-slate-300 uppercase mb-0.5">Document Title</label>
+              <input type="text" class="q-title-input w-full bg-keller-card border border-keller-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono text-slate-300 uppercase mb-0.5">Machine Model</label>
+              <input type="text" class="q-machine-input w-full bg-keller-card border border-keller-border rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+          </div>
+        `;
+        card.querySelector('span.text-white').textContent = item.fileName;
+        const tInp = card.querySelector('.q-title-input');
+        const mInp = card.querySelector('.q-machine-input');
+        tInp.value = item.title;
+        mInp.value = item.machine;
+        tInp.onchange = function() { updateQueueItem(idx, 'title', this.value); };
+        mInp.onchange = function() { updateQueueItem(idx, 'machine', this.value); };
+        container.appendChild(card);
+      });
+    }
+
+    function saveBatchDocuments() {
+      if (pendingBatchQueue.length === 0) return;
+
+      const addedCount = pendingBatchQueue.length;
+      const lastAddedTitle = pendingBatchQueue[addedCount - 1].title;
+
+      pendingBatchQueue.forEach(item => {
+        const docId = String(item.id || ('doc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6)));
+        appDocs.push({
+          id: docId,
+          title: item.title || item.fileName || 'Machinery Document',
+          fileName: item.fileName || 'document.txt',
+          machine: item.machine || 'Keller Site Machinery',
+          category: item.category || 'Manual',
+          pages: item.pages
+        });
+
+        if (item.rawFile) {
+          rawFileBlobs[docId] = item.rawFile;
+          mirrorBlobToIndexedDB(docId, item.rawFile);
+        }
+      });
+
+      saveAppDocsSync();
+      closeUploadModal();
+      showToast(`Added ${addedCount} document(s) to Vault!`, 'success');
+
+      const qInput = document.getElementById('main-query-input');
+      if (qInput && qInput.value.trim()) {
+        executeSearch(qInput.value.trim());
+      } else if (lastAddedTitle) {
+        qInput.value = lastAddedTitle;
+        executeSearch(lastAddedTitle);
+      }
+    }
+
+    // =========================================================================
+    // 8. CATEGORIZED FIELD AI SYNTHESIS & SEARCH ENGINE
+    // =========================================================================
+    const SEMANTIC_SYNONYMS = {
+      'power': ['voltage', '400v', '24v', 'breaker', 'isolator', 'supply', 'fuse'],
+      'isolate': ['loto', 'lockout', 'padlock', 'breaker', 'disconnect', 'zero-energy'],
+      'fault': ['troubleshooting', 'error', 'alarm', 'trip', 'broken', 'fail', 'diagnosis'],
+      'fix': ['troubleshooting', 'repair', 'replace', 'diagnosis', 'check'],
+      'oil': ['hydraulic', 'tank', '75%', 'pressure', '280', 'bar', 'cooler'],
+      'pressure': ['280', 'bar', 'hydraulic', 'prv-1', 'relief'],
+      'lock': ['padlock', 'shackle', 'loto', 'lockout', 'tagout', '16a', '32a', '63a'],
+      'audit': ['checklist', 'monthly', 'inspection', 'check'],
+      'panel': ['cabinet', 'mcb', 'rcd', '24v', 'fuse', 'relay', 'breaker', 'box']
+    };
+
+    function expandQueryTerms(query) {
+      const base = query.toLowerCase().trim().split(/\s+/).filter(t => t.length > 1);
+      const set = new Set(base);
+      base.forEach(term => {
+        if (SEMANTIC_SYNONYMS[term]) {
+          SEMANTIC_SYNONYMS[term].forEach(s => set.add(s));
+        }
+      });
+      return Array.from(set);
+    }
+
+    function rankDocumentMatches(query) {
+      const q = query.toLowerCase().trim();
+      const baseTerms = q.split(/\s+/).filter(Boolean);
+      const expandedTerms = expandQueryTerms(query);
+      const ranked = [];
+
+      appDocs.forEach((doc, idx) => {
+        const titleL = (doc.title || '').toLowerCase();
+        const fileL = (doc.fileName || '').toLowerCase();
+        const machL = (doc.machine || '').toLowerCase();
+
+        let score = 0;
+        if (q === titleL) score += 400;
+        if (titleL.includes(q)) score += 260;
+        if (fileL.includes(q)) score += 200;
+
+        baseTerms.forEach(t => {
+          if (titleL.includes(t)) score += 60;
+          if (fileL.includes(t)) score += 40;
+          if (machL.includes(t)) score += 30;
+        });
+
+        let bestPageNum = 1;
+        let bestPageScore = -1;
+        let bestLine = '';
+
+        Object.keys(doc.pages || {}).forEach(pKey => {
+          const pObj = doc.pages[pKey];
+          const textL = (pObj.content || '').toLowerCase();
+          let pScore = 0;
+
+          baseTerms.forEach(t => {
+            if (textL.includes(t)) pScore += 20;
+          });
+          expandedTerms.forEach(t => {
+            if (textL.includes(t)) pScore += 6;
+          });
+
+          if (pScore > bestPageScore) {
+            bestPageScore = pScore;
+            bestPageNum = parseInt(pKey, 10) || 1;
+            const lines = (pObj.content || '').split('\n');
+            for (const line of lines) {
+              if (expandedTerms.some(t => line.toLowerCase().includes(t))) {
+                bestLine = line.trim();
+                break;
+              }
+            }
+          }
+        });
+
+        const total = score + Math.max(0, bestPageScore);
+        if (total > 0 || baseTerms.length === 0) {
+          ranked.push({
+            docIndex: idx,
+            doc: doc,
+            score: total,
+            bestPageNum: bestPageNum,
+            matchedLine: bestLine || (doc.pages?.[bestPageNum]?.section || 'Document Content')
+          });
+        }
+      });
+
+      return ranked.sort((a, b) => b.score - a.score);
+    }
+
+    function extractCategorizedBulletPoints(rawText) {
+      const categories = {
+        safety: {
+          title: 'Safety & LOTO Mandates',
+          icon: 'fa-triangle-exclamation',
+          colorClass: 'border-red-500/40 bg-red-500/10',
+          headerColor: 'text-red-400',
+          bullets: []
+        },
+        maintenance: {
+          title: 'Maintenance & Inspection',
+          icon: 'fa-wrench',
+          colorClass: 'border-emerald-500/40 bg-emerald-950/25',
+          headerColor: 'text-emerald-400',
+          bullets: []
+        },
+        troubleshooting: {
+          title: 'Troubleshooting & Fault Diagnosis',
+          icon: 'fa-bolt',
+          colorClass: 'border-amber-500/40 bg-amber-950/25',
+          headerColor: 'text-amber-300',
+          bullets: []
+        },
+        operation: {
+          title: 'Operation & Startup / Shutdown SOP',
+          icon: 'fa-gears',
+          colorClass: 'border-cyan-500/40 bg-cyan-950/25',
+          headerColor: 'text-cyan-300',
+          bullets: []
+        },
+        specs: {
+          title: 'Parts, Inventory & Specifications',
+          icon: 'fa-boxes-stacked',
+          colorClass: 'border-blue-500/40 bg-blue-950/25',
+          headerColor: 'text-blue-300',
+          bullets: []
+        }
+      };
+
+      if (!rawText || !rawText.trim()) return [];
+
+      const lines = rawText
+        .replace(/\r/g, '\n')
+        .split(/\n+/)
+        .map(l => l.replace(/^[\-\•\*\s]+/, '').trim())
+        .filter(l => l.length > 6 && !l.endsWith(':'));
+
+      const seen = new Set();
+      lines.forEach(line => {
+        const clean = line.replace(/\s+/g, ' ').trim();
+        if (clean.length < 7 || seen.has(clean.toLowerCase())) return;
+        seen.add(clean.toLowerCase());
+
+        const lower = clean.toLowerCase();
+        if (lower.includes('loto') || lower.includes('lockout') || lower.includes('tagout') || lower.includes('padlock') || lower.includes('safety') || lower.includes('do not') || lower.includes('mandatory') || lower.includes('400v')) {
+          if (categories.safety.bullets.length < 7) categories.safety.bullets.push(clean);
+        } else if (lower.includes('fault') || lower.includes('troubleshoot') || lower.includes('error') || lower.includes('alarm') || lower.includes('blown') || lower.includes('fail') || lower.includes('missing stock') || lower.includes('diagnosis')) {
+          if (categories.troubleshooting.bullets.length < 7) categories.troubleshooting.bullets.push(clean);
+        } else if (lower.includes('check') || lower.includes('inspect') || lower.includes('mainten') || lower.includes('clean') || lower.includes('filter') || lower.includes('torque') || lower.includes('audit') || lower.includes('grease')) {
+          if (categories.maintenance.bullets.length < 7) categories.maintenance.bullets.push(clean);
+        } else if (lower.includes('qty') || /\b(16a|32a|63a|24v|280 bar|120 nm|25 mm|10a)\b/i.test(lower) || lower.includes('plug lockout') || lower.includes('socket lockout') || lower.includes('shackle') || lower.includes('power supply')) {
+          if (categories.specs.bullets.length < 10) categories.specs.bullets.push(clean);
+        } else {
+          if (categories.operation.bullets.length < 7) categories.operation.bullets.push(clean);
+        }
+      });
+
+      return Object.values(categories).filter(c => c.bullets.length > 0);
+    }
+
+    function renderCategoryCardHtml(title, icon, colorClass, headerColor, bullets, shouldTranslate = true) {
+      const displayTitle = shouldTranslate ? translateText(title) : title;
+      return `
+        <div class="border ${colorClass} p-3.5 rounded-xl space-y-2 shadow-sm">
+          <div class="font-extrabold uppercase font-mono text-[11px] tracking-wider flex items-center justify-between ${headerColor}">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid ${icon}"></i>
+              <span>${displayTitle}</span>
+            </span>
+            <span class="text-[10px] opacity-80 bg-black/30 px-2 py-0.5 rounded-md">${bullets.length} pt</span>
+          </div>
+          <ul class="space-y-1.5 text-slate-200">
+            ${bullets.map(pt => `
+              <li class="flex items-start gap-2 bg-[#001224]/85 p-2.5 rounded-lg border border-white/5">
+                <i class="fa-solid fa-circle text-[6px] mt-1.5 shrink-0 ${headerColor}"></i>
+                <span class="leading-snug text-xs sm:text-[13px]">${shouldTranslate ? translateText(pt) : pt}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function buildLocalCategorizedHtml(query, doc) {
+      const expanded = expandQueryTerms(query);
+      const takeaways = [];
+      const seen = new Set();
+
+      Object.keys(doc.pages || {}).forEach(pKey => {
+        const lines = (doc.pages[pKey].content || '').split('\n').map(l => l.replace(/^[\-\•\*\s]+/, '').trim()).filter(l => l.length > 8 && !l.endsWith(':'));
+        lines.forEach(line => {
+          const lower = line.toLowerCase();
+          if (expanded.some(t => lower.includes(t)) && !seen.has(lower) && takeaways.length < 3) {
+            seen.add(lower);
+            takeaways.push({ text: line, page: pKey });
+          }
+        });
+      });
+
+      if (takeaways.length === 0) {
+        const firstP = Object.keys(doc.pages || {})[0] || '1';
+        const fallbackLines = (doc.pages?.[firstP]?.content || '').split('\n').map(l => l.replace(/^[\-\•\*\s]+/, '').trim()).filter(l => l.length > 8).slice(0, 3);
+        fallbackLines.forEach(l => takeaways.push({ text: l, page: firstP }));
+      }
+
+      const fullText = Object.values(doc.pages || {}).map(p => p.content || '').join('\n');
+      const categories = extractCategorizedBulletPoints(fullText);
+
+      const allImages = [];
+      Object.values(doc.pages || {}).forEach(p => {
+        if (Array.isArray(p.images)) allImages.push(...p.images);
+      });
+
+      let html = `
+        <div class="space-y-3.5 font-sans text-xs sm:text-sm">
+          <div class="bg-gradient-to-r from-keller-yellow/20 via-keller-yellow/10 to-transparent border-l-4 border-keller-yellow p-3.5 rounded-r-xl space-y-2">
+            <div class="font-extrabold text-white text-xs sm:text-sm flex items-center justify-between gap-2 flex-wrap">
+              <span class="flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-keller-yellow"></i>
+                <span>${translateText('AI Executive Takeaway')}: ${translateText(doc.title)}</span>
+              </span>
+              <span class="text-[10px] font-mono text-keller-yellow bg-[#001224] px-2 py-0.5 rounded border border-keller-yellow/30">${doc.machine}</span>
+            </div>
+            <ul class="space-y-1 text-slate-100 text-xs">
+              ${takeaways.map(item => `
+                <li class="flex items-start gap-2">
+                  <i class="fa-solid fa-bolt text-keller-yellow text-[10px] mt-1 shrink-0"></i>
+                  <span>${translateText(item.text)} <span class="text-[10px] font-mono text-keller-yellow ml-1">[P.${item.page}]</span></span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+      `;
+
+      categories.forEach(cat => {
+        html += renderCategoryCardHtml(cat.title, cat.icon, cat.colorClass, cat.headerColor, cat.bullets, true);
+      });
+
+      html += buildGalleryHtml(allImages, doc.title);
+      html += '</div>';
+      return html;
+    }
+
+    function setSampleQuery(query) {
+      const input = document.getElementById('main-query-input');
+      if (input) {
+        input.value = query;
+        executeSearch(query);
+      }
+    }
+
+    function resetSearchHome() {
+      const input = document.getElementById('main-query-input');
+      if (input) input.value = '';
+      document.getElementById('ai-answer-section')?.classList.add('hidden');
+      document.getElementById('search-loading')?.classList.add('hidden');
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('main-query-input').value.trim();
+      if (q) executeSearch(q);
+    }
+
+    async function executeSearch(query) {
+      if (appDocs.length === 0) {
+        showToast('Vault is empty — add documents or restore defaults first', 'warning');
+        return;
+      }
+
+      const loading = document.getElementById('search-loading');
+      const answerSection = document.getElementById('ai-answer-section');
+
+      const results = rankDocumentMatches(query);
+      window.lastSearchResults = results;
+
+      const topMatch = results.length > 0 ? results[0] : {
+        docIndex: 0,
+        doc: appDocs[0],
+        bestPageNum: 1,
+        matchedLine: appDocs[0].title
+      };
+      const allMatches = results.length > 0 ? results : [topMatch];
+
+      // Check if an external cloud AI key is configured
+      const hasCloudKey =
+        (engineProvider === 'gemini' && userGeminiApiKey) ||
+        (engineProvider === 'claude' && userClaudeApiKey) ||
+        (engineProvider === 'openai' && userOpenAiApiKey);
+
+      if (!hasCloudKey) {
+        // Instant 0ms synchronous Local Hybrid Field AI result (zero spinner freeze possible)
+        loading.classList.add('hidden');
+        const html = buildLocalCategorizedHtml(query, topMatch.doc);
+        renderSearchResultView(topMatch, allMatches, html, 'Built-in Field AI • Categorized');
+        return;
+      }
+
+      // Optional Cloud AI Enhancement with strict 5-second timeout
+      loading.classList.remove('hidden');
+      answerSection.classList.add('hidden');
+
+      try {
+        const cloudResult = await callCloudAiWithTimeout(query, topMatch.doc, 5000);
+        if (cloudResult) {
+          renderSearchResultView(topMatch, allMatches, cloudResult.html, cloudResult.engineLabel);
+        } else {
+          const fallbackHtml = buildLocalCategorizedHtml(query, topMatch.doc);
+          renderSearchResultView(topMatch, allMatches, fallbackHtml, 'Built-in Field AI • Categorized');
+        }
+      } catch (err) {
+        const fallbackHtml = buildLocalCategorizedHtml(query, topMatch.doc);
+        renderSearchResultView(topMatch, allMatches, fallbackHtml, 'Built-in Field AI • Categorized');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    async function callCloudAiWithTimeout(query, doc, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const docText = Object.values(doc.pages || {}).map(p => `${p.section}:\n${p.content}`).join('\n\n').substring(0, 6500);
+        const prompt = `Summarize this Keller machinery document for "${query}" into concise bullet points grouped under:
+### ⚠️ Safety & LOTO Mandates
+### 🔧 Maintenance & Inspection
+### ⚡ Troubleshooting & Fault Diagnosis
+### ⚙️ Operation & Startup / Shutdown SOP
+### 📦 Parts, Inventory & Specifications
+
+Document: ${doc.title}
+${docText}`;
+
+        if (engineProvider === 'gemini' && userGeminiApiKey) {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(userGeminiApiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+              signal: controller.signal
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) return { html: renderMarkdownToCategoryCards(text), engineLabel: 'Gemini 2.5 Flash • Categorized' };
+          }
+        }
+        return null;
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function renderMarkdownToCategoryCards(md) {
+      const lines = md.split('\n');
+      const sections = [];
+      let cur = { title: 'AI Field Summary', icon: 'fa-bolt', colorClass: 'border-keller-yellow/40 bg-keller-yellow/10', headerColor: 'text-keller-yellow', bullets: [] };
+
+      lines.forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+        if (line.startsWith('###')) {
+          if (cur.bullets.length > 0) sections.push(cur);
+          const h = line.replace(/^#+\s*/, '');
+          const l = h.toLowerCase();
+          if (l.includes('safety') || l.includes('loto')) cur = { title: h, icon: 'fa-triangle-exclamation', colorClass: 'border-red-500/40 bg-red-500/10', headerColor: 'text-red-400', bullets: [] };
+          else if (l.includes('mainten')) cur = { title: h, icon: 'fa-wrench', colorClass: 'border-emerald-500/40 bg-emerald-950/25', headerColor: 'text-emerald-400', bullets: [] };
+          else if (l.includes('troubleshoot')) cur = { title: h, icon: 'fa-bolt', colorClass: 'border-amber-500/40 bg-amber-950/25', headerColor: 'text-amber-300', bullets: [] };
+          else if (l.includes('operat') || l.includes('sop')) cur = { title: h, icon: 'fa-gears', colorClass: 'border-cyan-500/40 bg-cyan-950/25', headerColor: 'text-cyan-300', bullets: [] };
+          else cur = { title: h, icon: 'fa-boxes-stacked', colorClass: 'border-blue-500/40 bg-blue-950/25', headerColor: 'text-blue-300', bullets: [] };
+        } else {
+          const b = line.replace(/^[\-\*\•\d\.]+\s*/, '').trim();
+          if (b.length > 3) cur.bullets.push(b);
+        }
+      });
+      if (cur.bullets.length > 0) sections.push(cur);
+
+      return `<div class="space-y-3.5">${sections.map(s => renderCategoryCardHtml(s.title, s.icon, s.colorClass, s.headerColor, s.bullets, false)).join('')}</div>`;
+    }
+
+    function renderSearchResultView(topMatch, allResults, summaryHtml, engineLabel) {
+      const answerSection = document.getElementById('ai-answer-section');
+      const textBody = document.getElementById('ans-text-body');
+      const cardsContainer = document.getElementById('ans-jump-cards-container');
+      const engineBadge = document.getElementById('summary-engine-used-label');
+
+      document.getElementById('ans-query-title').textContent = translateText(topMatch.doc.title);
+      if (engineBadge) engineBadge.textContent = engineLabel;
+      textBody.innerHTML = summaryHtml;
+
+      cardsContainer.innerHTML = '';
+      allResults.forEach((item, index) => {
+        const doc = item.doc;
+        const pageNum = item.bestPageNum;
+        const matchedLine = translateText(item.matchedLine || '');
+
+        const card = document.createElement('div');
+        card.className = 'bg-[#001224] border border-keller-border rounded-xl p-3.5 space-y-2 hover:border-keller-yellow/60 transition shadow-lg';
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-keller-border/60 pb-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-keller-yellow/10 border border-keller-yellow/30 text-keller-yellow font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                P.${pageNum}
+              </span>
+              <div class="min-w-0">
+                <h4 class="font-extrabold text-xs sm:text-sm text-white hover:text-keller-yellow cursor-pointer truncate"></h4>
+                <p class="text-[11px] text-slate-300 font-mono truncate">${doc.machine || 'Machinery'} • ${doc.category || 'Manual'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="open-full-btn bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-2.5 py-1.5 rounded-lg font-bold transition flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-book-open text-keller-yellow"></i> Open
+              </button>
+              <button type="button" class="jump-page-btn bg-keller-yellow hover:bg-keller-yellowHover text-keller-dark font-black text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 shadow-md cursor-pointer">
+                <i class="fa-solid fa-bolt"></i> Page ${pageNum}
+              </button>
+            </div>
+          </div>
+          <div class="bg-keller-card/40 p-2.5 rounded-lg border border-keller-border/60 text-xs text-slate-300 flex items-start gap-2">
+            <i class="fa-solid fa-bullseye text-keller-yellow text-xs mt-0.5 shrink-0"></i>
+            <span class="italic font-mono text-xs text-slate-200 truncate"></span>
+          </div>
+        `;
+        card.querySelector('h4').textContent = translateText(doc.title);
+        card.querySelector('h4').onclick = () => openFullManualByIndex(item.docIndex);
+        card.querySelector('.open-full-btn').onclick = () => openFullManualByIndex(item.docIndex);
+        card.querySelector('.jump-page-btn').onclick = () => openPageDirectly(item.docIndex, pageNum, item.matchedLine);
+        card.querySelector('span.italic').textContent = `"${matchedLine}"`;
+
+        cardsContainer.appendChild(card);
+      });
+
+      answerSection.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 9. DOCUMENT READER, IMAGE LIGHTBOX & FILE DOWNLOADS
+    // =========================================================================
+    window.extractedImagesRegistry = [];
+    function registerImage(src, caption) {
+      const id = window.extractedImagesRegistry.length;
+      window.extractedImagesRegistry.push({ src, caption: caption || 'Diagram' });
+      return id;
+    }
+
+    function openImageById(id) {
+      const item = window.extractedImagesRegistry[id];
+      if (!item) return;
+      document.getElementById('lightbox-image').src = item.src;
+      document.getElementById('lightbox-title').innerHTML = `<i class="fa-solid fa-image text-keller-yellow"></i> <span>${item.caption}</span>`;
+      document.getElementById('image-lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeImageLightbox() {
+      document.getElementById('image-lightbox-modal').classList.add('hidden');
+    }
+
+    function buildGalleryHtml(images, captionTitle) {
+      if (!Array.isArray(images) || images.length === 0) return '';
+      const valid = images.filter(s => typeof s === 'string' && s.length > 20);
+      if (valid.length === 0) return '';
+
+      return `
+        <div class="border border-keller-border bg-[#001224] p-3.5 rounded-xl space-y-2.5 mt-3">
+          <div class="font-extrabold uppercase font-mono text-[11px] tracking-wider text-keller-yellow flex items-center gap-1.5">
+            <i class="fa-solid fa-images"></i>
+            <span>${translateText('Visual Schematics & Figures')} (${valid.length})</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${valid.map((src, i) => {
+              const id = registerImage(src, `${captionTitle} - Figure ${i + 1}`);
+              return `
+                <div onclick="openImageById(${id})" class="bg-keller-card border border-keller-border hover:border-keller-yellow rounded-xl overflow-hidden cursor-pointer transition">
+                  <img src="${src}" alt="Figure ${i + 1}" class="w-full h-40 object-contain bg-[#001B34] p-2">
+                  <div class="px-2.5 py-1.5 bg-[#001224] border-t border-keller-border flex items-center justify-between text-[11px] font-mono text-slate-300">
+                    <span>Figure ${i + 1}</span>
+                    <span class="text-keller-yellow"><i class="fa-solid fa-expand"></i> Zoom</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openFullManualByIndex(index) {
+      openPageDirectly(index, 1, '');
+    }
+
+    function openPageDirectly(docIndex, pageNum, pinpointText) {
+      const doc = appDocs[docIndex];
+      if (!doc) {
+        showToast('Document not found in library', 'error');
+        return;
+      }
+      activeReaderDoc = doc;
+      activePinpointText = pinpointText || '';
+      document.getElementById('reader-doc-title').textContent = translateText(doc.title);
+      document.getElementById('doc-reader-modal').classList.remove('hidden');
+      renderPageInReader(doc, pageNum);
+    }
+
+    function setReaderViewMode(mode) {
+      readerViewMode = mode;
+      const cBtn = document.getElementById('mode-btn-concise');
+      const rBtn = document.getElementById('mode-btn-raw');
+      if (mode === 'concise') {
+        cBtn.className = 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-keller-yellow text-keller-dark shadow-md cursor-pointer';
+        rBtn.className = 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-transparent text-slate-400 hover:text-white cursor-pointer';
+      } else {
+        rBtn.className = 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-keller-yellow text-keller-dark shadow-md cursor-pointer';
+        cBtn.className = 'flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-transparent text-slate-400 hover:text-white cursor-pointer';
+      }
+      if (activeReaderDoc) renderPageInReader(activeReaderDoc, activeReaderPageNum);
+    }
+
+    function renderPageInReader(doc, pageNum) {
+      const pageKeys = Object.keys(doc.pages || {});
+      const totalPages = Math.max(1, pageKeys.length);
+      let validPage = Math.max(1, Math.min(totalPages, parseInt(pageNum, 10) || 1));
+      activeReaderPageNum = validPage;
+
+      document.getElementById('reader-current-page').textContent = String(validPage);
+      document.getElementById('reader-total-pages').textContent = String(totalPages);
+      document.getElementById('reader-stamp-page').textContent = String(validPage);
+
+      const select = document.getElementById('reader-page-select');
+      select.innerHTML = '';
+      pageKeys.forEach((_, idx) => {
+        const p = idx + 1;
+        const opt = document.createElement('option');
+        opt.value = String(p);
+        opt.textContent = String(p);
+        opt.className = 'bg-[#001224]';
+        if (p === validPage) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      const sidebar = document.getElementById('reader-pages-sidebar');
+      sidebar.innerHTML = '';
+      pageKeys.forEach((pKey, idx) => {
+        const p = idx + 1;
+        const pObj = doc.pages[pKey] || {};
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => renderPageInReader(doc, p);
+        btn.className = `w-full text-left p-2.5 rounded-xl text-xs font-mono transition flex items-center justify-between cursor-pointer ${
+          p === validPage ? 'bg-keller-yellow/10 border border-keller-yellow/40 text-keller-yellow font-bold' : 'hover:bg-slate-800 text-slate-300'
+        }`;
+        btn.textContent = `P.${p}: ${translateText(pObj.section || 'Section')}`;
+        sidebar.appendChild(btn);
+      });
+
+      const pageObj = doc.pages[validPage] || doc.pages[String(validPage)] || doc.pages[pageKeys[validPage - 1]] || { section: '', content: '' };
+      const contentEl = document.getElementById('reader-page-content');
+
+      if (readerViewMode === 'concise') {
+        const cats = extractCategorizedBulletPoints(pageObj.content || '');
+        let html = `
+          <div class="space-y-4">
+            <div class="bg-gradient-to-r from-keller-yellow/15 to-transparent border-l-4 border-keller-yellow p-3 rounded-r-xl">
+              <div class="font-extrabold text-white text-xs sm:text-sm flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-keller-yellow"></i>
+                <span>${translateText('Page Main Points & Key Takeaways')}</span>
+              </div>
+            </div>
+        `;
+        if (cats.length > 0) {
+          cats.forEach(c => {
+            html += renderCategoryCardHtml(c.title, c.icon, c.colorClass, c.headerColor, c.bullets, true);
+          });
+        } else {
+          html += `<p class="text-slate-300 text-xs">${translateText(pageObj.content || 'No content available on this page.')}</p>`;
+        }
+        html += buildGalleryHtml(pageObj.images, pageObj.section) + '</div>';
+        contentEl.innerHTML = html;
+      } else {
+        const lines = (pageObj.content || '').split(/\n+/);
+        let html = '';
+        lines.forEach(line => {
+          const tLine = translateText(line);
+          const isTarget = activePinpointText && line.toLowerCase().includes(activePinpointText.toLowerCase());
+          if (isTarget) {
+            html += `<div class="active-pinpoint-line border-2 border-keller-yellow bg-keller-yellow/20 p-3 rounded-xl font-bold text-amber-100 my-2">${tLine}</div>`;
+          } else {
+            html += `<div class="py-1 text-slate-200" style="font-size:${currentFontSize}px">${tLine}</div>`;
+          }
+        });
+        contentEl.innerHTML = html + buildGalleryHtml(pageObj.images, pageObj.section);
+      }
+    }
+
+    function handleInReaderSearch(term) {
+      if (!activeReaderDoc || !term.trim()) return;
+      const q = term.toLowerCase().trim();
+      const keys = Object.keys(activeReaderDoc.pages || {});
+      for (let i = 0; i < keys.length; i++) {
+        if ((activeReaderDoc.pages[keys[i]].content || '').toLowerCase().includes(q)) {
+          renderPageInReader(activeReaderDoc, i + 1);
+          break;
+        }
+      }
+    }
+
+    function changeFontSize(delta) {
+      currentFontSize = Math.max(11, Math.min(22, currentFontSize + delta));
+      if (activeReaderDoc) renderPageInReader(activeReaderDoc, activeReaderPageNum);
+    }
+
+    function navigatePage(delta) {
+      if (!activeReaderDoc) return;
+      const total = Object.keys(activeReaderDoc.pages || {}).length;
+      const next = activeReaderPageNum + delta;
+      if (next >= 1 && next <= total) renderPageInReader(activeReaderDoc, next);
+    }
+
+    function jumpToSelectedPage(p) {
+      if (activeReaderDoc) renderPageInReader(activeReaderDoc, parseInt(p, 10));
+    }
+
+    function closeDocumentReader() {
+      document.getElementById('doc-reader-modal').classList.add('hidden');
+      activeReaderDoc = null;
+      activePinpointText = '';
+    }
+
+    function triggerDirectDownload(url, fileName) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function downloadDocumentByIndex(idx) {
+      const doc = appDocs[idx];
+      if (!doc) return;
+      const id = String(doc.id);
+      const fileName = doc.fileName || (doc.title.replace(/[^a-z0-9]/gi, '_') + '.txt');
+
+      const rawBlob = rawFileBlobs[id] || (await getBlobFromIndexedDB(id));
+      if (rawBlob) {
+        const url = URL.createObjectURL(rawBlob);
+        triggerDirectDownload(url, fileName);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`Downloaded ${fileName}`, 'success');
+        return;
+      }
+
+      let txt = `=== ${doc.title} (${doc.machine}) ===\n\n`;
+      Object.keys(doc.pages || {}).forEach(k => {
+        txt += `--- Page ${k}: ${doc.pages[k].section || ''} ---\n${doc.pages[k].content || ''}\n\n`;
+      });
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      triggerDirectDownload(url, fileName);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`Downloaded ${fileName}`, 'success');
+    }
+
+    function downloadActiveDoc() {
+      if (!activeReaderDoc) return;
+      const idx = appDocs.findIndex(d => String(d.id) === String(activeReaderDoc.id));
+      if (idx !== -1) downloadDocumentByIndex(idx);
+    }
+
+    // =========================================================================
+    // 10. SETTINGS, QR MODAL & TOAST NOTIFICATIONS
+    // =========================================================================
+    function loadSettings() {
+      try {
+        engineProvider = localStorage.getItem(ENGINE_PROVIDER_KEY) || 'local';
+        userGeminiApiKey = localStorage.getItem(API_KEY_STORAGE_KEY) || '';
+        userOpenAiApiKey = localStorage.getItem(OPENAI_KEY_STORAGE_KEY) || '';
+        userClaudeApiKey = localStorage.getItem(CLAUDE_KEY_STORAGE_KEY) || '';
+      } catch (e) {}
+
+      const sel = document.getElementById('engine-provider-select');
+      if (sel) sel.value = engineProvider;
+      const g = document.getElementById('gemini-api-key-input');
+      if (g) g.value = userGeminiApiKey;
+      const o = document.getElementById('openai-api-key-input');
+      if (o) o.value = userOpenAiApiKey;
+      const c = document.getElementById('claude-api-key-input');
+      if (c) c.value = userClaudeApiKey;
+      toggleProviderInput();
+    }
+
+    function toggleProviderInput() {
+      const p = document.getElementById('engine-provider-select')?.value || 'local';
+      document.getElementById('gemini-key-container')?.classList.toggle('hidden', p !== 'gemini');
+      document.getElementById('claude-key-container')?.classList.toggle('hidden', p !== 'claude');
+      document.getElementById('openai-key-container')?.classList.toggle('hidden', p !== 'openai');
+    }
+
+    function saveSettings() {
+      engineProvider = document.getElementById('engine-provider-select').value;
+      userGeminiApiKey = document.getElementById('gemini-api-key-input').value.trim();
+      userClaudeApiKey = document.getElementById('claude-api-key-input').value.trim();
+      userOpenAiApiKey = document.getElementById('openai-api-key-input').value.trim();
+
+      try {
+        localStorage.setItem(ENGINE_PROVIDER_KEY, engineProvider);
+        localStorage.setItem(API_KEY_STORAGE_KEY, userGeminiApiKey);
+        localStorage.setItem(CLAUDE_KEY_STORAGE_KEY, userClaudeApiKey);
+        localStorage.setItem(OPENAI_KEY_STORAGE_KEY, userOpenAiApiKey);
+      } catch (e) {}
+
+      closeSettingsModal();
+      showToast('AI Settings saved!', 'success');
+    }
+
+    function openSettingsModal() { document.getElementById('settings-modal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+    function openQrModal() {
+      const input = document.getElementById('qr-custom-url-input');
+      const warn = document.getElementById('qr-file-warning');
+      let url = window.location.href;
+      if (window.location.protocol === 'file:') {
+        warn?.classList.remove('hidden');
+        if (input && !input.value) input.value = 'http://192.168.1.50:5500';
+        url = input.value;
+      } else {
+        warn?.classList.add('hidden');
+      }
+      updateQrCodeFromInput(url);
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function updateQrCodeFromInput(val) {
+      const container = document.getElementById('qrcode-canvas-container');
+      const label = document.getElementById('qr-target-url-label');
+      if (!container) return;
+      const target = (val || '').trim() || 'http://192.168.1.50:5500';
+      container.innerHTML = '';
+      if (label) label.textContent = target;
+      if (window.QRCode) {
+        new QRCode(container, { text: target, width: 170, height: 170, colorDark: '#001B34', colorLight: '#ffffff' });
+      } else {
+        container.innerHTML = '<span class="text-xs text-slate-700 font-mono p-4">Offline Mode</span>';
+      }
+    }
+
+    function closeQrModal() { document.getElementById('qr-modal').classList.add('hidden'); }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      let style = 'bg-[#001224] border-keller-border text-slate-200';
+      let icon = 'fa-circle-info text-blue-400';
+
+      if (type === 'success') {
+        style = 'bg-emerald-950 border-emerald-500/40 text-emerald-200';
+        icon = 'fa-circle-check text-emerald-400';
+      } else if (type === 'warning') {
+        style = 'bg-amber-950 border-amber-500/40 text-amber-200';
+        icon = 'fa-triangle-exclamation text-amber-400';
+      } else if (type === 'error') {
+        style = 'bg-red-950 border-red-500/40 text-red-200';
+        icon = 'fa-circle-xmark text-red-400';
+      }
+
+      toast.className = `${style} border px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300 pointer-events-auto`;
+      toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i> <span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 11. IMMEDIATE SYNCHRONOUS INITIALIZATION
+    // =========================================================================
+    loadSettings();
+    loadAppDocsSync();
+    updateDOMStaticTranslations();
+  </script>
+</body>
+</html>
